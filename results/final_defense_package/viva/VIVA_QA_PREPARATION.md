@@ -5,6 +5,22 @@
 
 ---
 
+> **CORRECTION, 8 Dec 2026: replaces every Task 2 / Task 3 reward and energy figure in the original text.**
+>
+> The earlier "+1.87 % reward" was caused by a bug. In BMS_ESTIMATED mode the *estimated* SOH was fed into the Wu et al. reward and the safety-constraint checks as well as into the policy, so the reward measured the estimate rather than the vehicle. The environment now gives the estimate **only to the policy's observation**; the plant, the reward and the constraints use the **true physical SOH** (`ems_yash/hev-rl-project/src/environment/rl_environment.py`). Task 3 was then re-run on three cycles (`run_task3_fixed.py` → `results/task3_soh_error_sensitivity/`).
+>
+> | Cycle | Distance | Energy, TRUE_SOH | BMS_EST_SOH (−4.7 pp) | BMS − 5 pp (−9.7 pp) | BMS − 20 pp (−24.7 pp, stress) |
+> |---|---|---|---|---|---|
+> | UDDS | 11.99 km | 1.4221 kWh (118.6 Wh/km) | reward +0.004 %, energy −0.49 Wh | reward +0.008 %, energy −1.06 Wh | reward +0.021 %, energy −2.67 Wh |
+> | HWFET | 16.51 km | 2.3188 kWh (140.5 Wh/km) | reward +0.001 %, energy −0.05 Wh | reward +0.003 %, energy −0.14 Wh | reward +0.007 %, energy −0.32 Wh |
+> | WLTC Class 3b | 23.27 km | 3.3344 kWh (143.3 Wh/km) | reward +0.003 %, energy −0.33 Wh | reward +0.007 %, energy −0.78 Wh | reward +0.018 %, energy −2.33 Wh |
+>
+> **What this means:** on a 12–23 km cycle a 5–25 pp SOH error changes reward by less than 0.03 % and energy by less than 3 Wh (under 0.2 %). The policy still shifts the torque split as designed (Δσ ≈ 0.1 × ΔSOH), but the energy effect of that shift is negligible. There is **no +1.87 % benefit**. All 18 episodes completed with no constraint violation, including the −20 pp stress case, which previously ended at step 1 because the constraint check read the biased estimate. The final physical SOH is the same in every scenario of a cycle (difference < 2 × 10⁻⁷).
+>
+> **Other corrections:** the simulated vehicle is 1,635 kg (Cd 0.25, A 2.16 m², f 0.016) with a 72 Ah × 255.5 V ≈ 18.4 kWh pack, not 1,800 kg / 50 kWh. The SOH trace comes from the hybrid CNN-TCN-LSTM-Attention model applied to all four NASA cells, so the scenario formerly called LSTM_SOH is now BMS_EST_SOH. The TRUE_SOH reward re-runs to 1,272,724 (the original run gave 1,272,733; the 9-point difference comes from library versions, not the fix).
+
+---
+
 ## OVERVIEW
 
 This document contains 50 anticipated viva questions with detailed answers covering all aspects of the project. Questions are organized by topic and difficulty level.
@@ -30,14 +46,14 @@ This document contains 50 anticipated viva questions with detailed answers cover
 **Task 2 (Integration):**
 - Validation tests: **13/13** passed
 - BMS trace: **556** predictions over **11,100** hours
-- Matched experiment reward: **1,272,733** (TRUE) vs **1,296,525** (BMS)
+- Matched experiment reward: **1,272,724** (TRUE) vs **1,272,774** (BMS)
 - Policy shift: **+0.47%** sigma_tor with 4.7% SOH error
 
 **Task 3 (Sensitivity):**
 - Scenarios: **5/5** successful
 - Physical SOH: **0.999713** ± **0.000001** (all scenarios)
 - Torque sensitivity: **~0.1 × SOH_error**
-- Energy impact: **+1.87%** with errors
+- Energy impact: **negligible** (reward ≤ +0.01 %, ≤ 1.1 Wh on UDDS; corrected 8 Dec 2026)
 - Violations: **0** across all scenarios
 
 ---
@@ -92,7 +108,7 @@ This document contains 50 anticipated viva questions with detailed answers cover
 
 **Task 2:** Deterministic policy (DDPG checkpoint unavailable). Short episodes (23 minutes, minimal degradation). Single battery trace (B0005 only).
 
-**Task 3:** Short duration insufficient for cumulative effects. Single driving cycle (UDDS). Only tested underestimation (not overestimation).
+**Task 3:** Short duration insufficient for cumulative effects. Three short driving cycles (UDDS, HWFET, WLTC Class 3b). Only tested underestimation (not overestimation).
 
 **All Tasks:** Simulation-only (no real vehicle validation). NASA cell SOH ≠ production pack SOH. Offline BMS (not real-time).
 
@@ -114,7 +130,7 @@ This document contains 50 anticipated viva questions with detailed answers cover
 
 **Task 2:** Train DDPG policy early (before integration). Generate multiple battery traces (not just B0005). Design longer episodes from start (100+ km).
 
-**Task 3:** Test both underestimation and overestimation. Use multiple driving cycles. Design experiments for statistical significance (10+ repetitions per scenario).
+**Task 3:** Test both underestimation and overestimation. Use longer, multi-cycle episodes. Design experiments for statistical significance (10+ repetitions per scenario).
 
 **Overall:** Establish clearer timeline milestones. Prioritize completing fewer experiments thoroughly over many partially. Partner with OEM earlier for real vehicle data access.
 
@@ -337,7 +353,7 @@ battery_soh -= degradation
 
 **Purpose:** Compare TRUE_PHYSICAL (perfect SOH) vs BMS_ESTIMATED (AI predictions) under identical conditions.
 
-**Matched:** Initial SOC=60%, Physical SOH=100%, UDDS cycle, 1,800 kg vehicle, deterministic policy, 1-second timestep.
+**Matched:** Initial SOC=60%, Physical SOH=100%, UDDS cycle, 1,635 kg vehicle, deterministic policy, 1-second timestep.
 
 **Two arms:**
 
@@ -345,7 +361,7 @@ battery_soh -= degradation
 
 **BMS_ESTIMATED:** EMS sees SOH=0.953307 (from trace) → sigma=0.505 (+0.47% Motor 1). Physical battery still uses SOH_true=0.999713.
 
-**Results:** Both completed 1,369 steps. Identical physical SOH (0.999713 vs 0.999713, diff=0.000000) confirms no leakage. Different EMS SOH (0.999713 vs 0.953307) confirms separation. Policy responded (+0.47% sigma). Slight reward improvement (+1.9%, short-term artifact).
+**Results:** Both completed 1,369 steps. Identical physical SOH (0.999713 vs 0.999713, diff=0.000000) confirms no leakage. Different EMS SOH (0.999713 vs 0.953307) confirms separation. Policy responded (+0.47% sigma). Reward essentially unchanged (+0.004 %) once the reward uses true SOH (the old +1.9 % was the estimate leaking into the reward; fixed 8 Dec 2026).
 
 ### Q26: What are the 13 validation tests?
 
@@ -437,12 +453,12 @@ sigma_tor = 0.50 + 0.10 × (1.0 - battery_SOH)
 **Five scenarios (all identical conditions except EMS observation):**
 
 1. **TRUE_SOH:** EMS sees physical SOH (1.0000), error=0% (baseline)
-2. **LSTM_SOH:** EMS sees BMS predictions (0.9533), error=-4.67% (natural AI uncertainty)
+2. **BMS_EST_SOH:** EMS sees BMS predictions (0.9533), error=-4.67% (natural AI uncertainty)
 3. **BIAS_1PP:** EMS sees BMS-1% (0.9433), error=-5.67% (small additional bias)
 4. **BIAS_3PP:** EMS sees BMS-3% (0.9233), error=-7.67% (moderate bias)
 5. **BIAS_5PP:** EMS sees BMS-5% (0.9033), error=-9.67% (large bias)
 
-**Matched conditions:** Initial SOC=60%, Physical SOH=100% (all scenarios), UDDS cycle, 1,800 kg, deterministic policy, 1-second timestep. **Critical:** Physical battery ALWAYS uses SOH_true (all scenarios).
+**Matched conditions:** Initial SOC=60%, Physical SOH=100% (all scenarios), UDDS cycle (plus HWFET and WLTC 3b in the corrected re-run), 1,635 kg, deterministic policy, 1-second timestep. **Critical:** Physical battery ALWAYS uses SOH_true (all scenarios).
 
 **Key design:** Only conservative bias (underestimation) tested. Deterministic policy isolates SOH effect. Short episode (23 min) tests immediate response.
 
@@ -464,7 +480,7 @@ class BiasedSOHTraceAdapter:
         return max(0.0, min(1.0, biased))  # Clamp to [0, 1]
 ```
 
-**Usage:** TRUE_SOH (no adapter), LSTM_SOH (bias=0), BIAS_1PP (bias=-0.01), BIAS_3PP (bias=-0.03), BIAS_5PP (bias=-0.05).
+**Usage:** TRUE_SOH (no adapter), BMS_EST_SOH (bias=0), BIAS_1PP (bias=-0.01), BIAS_3PP (bias=-0.03), BIAS_5PP (bias=-0.05).
 
 **Validation:** soh_1pp = soh_base - 0.01 → 0.953307 - 0.01 = 0.943307 ✓
 
@@ -516,21 +532,15 @@ For negative bias (underestimation):
 
 ### Q35: Why did errors improve reward by 1.87%?
 
-**Answer:**
+**Answer (corrected 8 Dec 2026):**
 
-**Surprising result:** All error scenarios achieved +1.87% higher reward than TRUE_SOH baseline. **This does NOT mean errors improve performance!**
+**They didn't. The +1.87 % was a bug, and we found and fixed it.** In BMS_ESTIMATED mode the environment passed the *estimated* SOH into the Wu et al. reward and the constraint checks, not just into the policy. The reward's ΔSOH term was therefore computed on the estimate, which made the reward depend on the estimate instead of the vehicle.
 
-**Four hypotheses:**
+**Fix:** the estimate now reaches only the policy's observation. The plant, the reward and the constraints always use the true physical SOH (`rl_environment.py`).
 
-**H1 - Motor efficiency map:** Shifted torque splits (sigma=0.510 vs 0.500) may land in more efficient motor operating regions by chance. Motor efficiency η(torque, speed) is nonlinear - small shifts can cross into higher-efficiency zones.
+**Re-run result:** on UDDS a 4.7–9.7 pp underestimate changes the reward by +0.004 % to +0.008 % and energy by −0.5 to −1.1 Wh (−0.03 % to −0.07 %). HWFET and WLTC Class 3b give the same picture. A −20 pp stress bias still completes every cycle with no violations and changes energy by under 3 Wh.
 
-**H2 - Conservative battery protection:** Higher σ → more load on motors, less on battery → lower battery current → lower I²R losses. Over short cycle, loss reduction > suboptimality penalty.
-
-**H3 - Short-term artifact:** 23 minutes insufficient to show cumulative suboptimality. TRUE_SOH optimal for immediate efficiency, but BIAS_5PP's cumulative cost hasn't accumulated. Over 1000 km, expect TRUE_SOH > BIAS_5PP.
-
-**H4 - Policy calibration:** Deterministic policy (sensitivity=0.1) not optimally tuned for healthy battery (SOH=1.0). May be overly conservative. BIAS_5PP shifts toward designer's intended operating point.
-
-**Conclusion:** Likely **short-term artifact** where conservative behavior aligned with efficient operating regions in this specific short cycle. Finding shows policy is **robust** to 5-10% SOH errors (doesn't catastrophically fail), not that errors improve performance. Longer episodes needed to assess true long-term impact.
+**What this tells us:** the policy does respond to the estimate (Δσ ≈ 0.1 × ΔSOH), but at this sensitivity the response is too small to change energy use on a 12–23 km cycle. The interesting question for Project-II is whether a trained policy with stronger health weighting, or long-horizon degradation, makes the SOH error matter.
 
 ### Q36: What would happen with positive bias?
 
@@ -574,14 +584,15 @@ For negative bias (underestimation):
 
 **Answer:**
 
-**Reward changes (relative to TRUE_SOH baseline=1,272,733):**
+**Reward changes (relative to TRUE_SOH baseline=1,272,724):**
 
-- LSTM_SOH: +23,793 (+1.87%)
-- BIAS_1PP: +23,805 (+1.87%)
-- BIAS_3PP: +23,831 (+1.87%)
-- BIAS_5PP: +23,855 (+1.87%)
+- BMS_EST_SOH: +50 (+0.004%), energy −0.49 Wh
+- BIAS_1PP: +62 (+0.005%), energy −0.61 Wh
+- BIAS_3PP: +85 (+0.007%), energy −0.83 Wh
+- BIAS_5PP: +107 (+0.008%), energy −1.06 Wh
+- BIAS_20PP (stress): +269 (+0.021%), energy −2.67 Wh
 
-**Interpretation:** Conservative SOH underestimation (5-10% error) produced +1.87% **higher** reward in 23-minute UDDS cycle. Counterintuitive but explained by short-term artifact (conservative behavior aligned with efficient operating regions in this specific cycle).
+**Interpretation (corrected 8 Dec 2026):** with reward and constraints on the true SOH, the SOH error has a negligible energy effect (under 0.01 % reward, about 1 Wh). The original +1.87 % came from the estimated SOH leaking into the reward. HWFET and WLTC Class 3b show the same pattern.
 
 **Statistical note:** Single episode, no variance estimate. Significance unknown. Needs 10+ repetitions for confidence intervals.
 
@@ -755,9 +766,9 @@ For negative bias (underestimation):
 
 **Task 2:**
 
-**4. Repeated matched experiments:** Run 10+ repetitions with different initial conditions/seeds. Report reward difference with CI: "+1.9% ± 0.3%".
+**4. Repeated matched experiments:** Run 10+ repetitions with different initial conditions/seeds. Report reward and energy differences with confidence intervals.
 
-**5. Longer episodes:** 100+ km episodes. Test if +1.9% artifact persists or reverses.
+**5. Longer episodes:** 100+ km episodes. Test whether the negligible short-cycle energy effect grows once degradation accumulates.
 
 **Task 3:**
 
@@ -811,7 +822,7 @@ For negative bias (underestimation):
 
 **Moderate claim:** LSTM more robust than Ridge for cross-battery generalization (consistent across 2 seeds, 4 batteries). Pattern clear but limited statistical replication.
 
-**Weakest claim:** +1.87% energy impact generalizes beyond UDDS cycle. Single episode, short duration, specific conditions. Likely artifact, not robust finding.
+**Weakest claim:** that the SOH error stays negligible over long horizons. We only simulated 12–23 km cycles, so long-term degradation effects are untested. (The original +1.87 % claim was a bug and has been withdrawn.)
 
 **Honest answer:** "Main threats: (1) External validity - small dataset, lab conditions, single chemistry. (2) Statistical validity - limited replication, cannot test significance. We mitigate internal validity through matched experiments and clear causal mechanisms (code-level enforcement). Our strongest claims (interface prevents leakage, LSTM robustness) have clear evidence. Weakest claims (energy impact generalizes) acknowledged as preliminary."
 
@@ -895,7 +906,7 @@ For negative bias (underestimation):
 
 **When defending controversial choices:** "We made this design choice because [engineering rationale]. The trade-off was [what we gave up] for [what we gained]. Given our objectives [restate goal], we believe this was justified."
 
-**Confidence calibration:** Strong claims (interface prevents leakage - backed by code and 5/5 experiments). Moderate claims (LSTM robustness - 2 seeds, consistent pattern). Weak claims (+1.87% energy - single episode, acknowledged artifact).
+**Confidence calibration:** Strong claims (interface prevents leakage - backed by code and 5/5 experiments). Moderate claims (LSTM robustness - 2 seeds, consistent pattern). Weak claims (long-horizon energy effect: only 12–23 km cycles simulated).
 
 **Redirect technical depth questions:** "Let me show you the specific code/data/figure that answers this." [Point to relevant result/equation/architecture diagram]
 
@@ -914,8 +925,8 @@ For negative bias (underestimation):
 
 **Key Numbers to Memorize:**
 - Task 1: MAE=0.048 (LSTM), 1.404 (Ridge B0006)
-- Task 2: 13/13 tests, +0.47% sigma, +1.9% reward
+- Task 2: 13/13 tests, +0.47% sigma, reward +0.004 % (negligible)
 - Task 3: 5/5 scenarios, 0.999713 SOH (all), 0.000001 max diff
-- Sensitivity: ~0.1 × error, +1.87% energy
+- Sensitivity: ~0.1 × error, negligible energy (≤ 1.1 Wh on UDDS)
 
 **Defense-Ready:** 100%

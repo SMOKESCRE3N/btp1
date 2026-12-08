@@ -5,10 +5,19 @@ Uses existing baseline_compare_soh.py as template, extending to 5 scenarios.
 
 Scenarios:
   A. TRUE_SOH: Physical SOH (baseline)
-  B. LSTM_SOH: BMS predictions
-  C. BIAS_1PP: BMS - 1%
-  D. BIAS_3PP: BMS - 3%
-  E. BIAS_5PP: BMS - 5%
+  B. BMS_EST_SOH: BMS (hybrid CNN-TCN-LSTM-Attention) SOH trace
+  C. BIAS_1PP: BMS - 1 pp
+  D. BIAS_3PP: BMS - 3 pp
+  E. BIAS_5PP: BMS - 5 pp
+  F. BIAS_20PP: BMS - 20 pp (stress test)
+
+Cycles: UDDS, HWFET, WLTC Class 3b.
+
+Correction (2026-12-08): the estimated SOH now only reaches the EMS
+policy's observation. The plant, the Wu et al. reward and the safety
+constraints use the TRUE physical SOH (see rl_environment.py). Before
+this fix the estimate leaked into the reward, which produced an
+artificial "+1.87 % reward" for the estimated-SOH runs.
 """
 
 import sys
@@ -49,9 +58,16 @@ class BiasedSOHTraceAdapter:
         self.base_adapter.reset()
 
 
-def load_udds():
-    """Load UDDS driving cycle."""
-    cycle_path = project_root / "data" / "raw" / "UDDS_raw.csv"
+# Battery pack used to convert SOC change to energy (IntegratedPowertrainParameters defaults)
+PACK_CAPACITY_AH = 72.0
+PACK_OCV_V = 255.5
+
+CYCLES = ["UDDS", "HWFET", "WLTC_Class3b"]
+
+
+def load_cycle(name="UDDS"):
+    """Load a driving cycle (time_s, velocity_kmh, slope_rad)."""
+    cycle_path = project_root / "data" / "raw" / f"{name}_raw.csv"
     df = pd.read_csv(cycle_path)
 
     if 'velocity_kmh' in df.columns:
@@ -69,11 +85,11 @@ def load_udds():
     return np.column_stack([time, velocity, slope])
 
 
-def run_scenario(cycle, policy, scenario_name, soh_source, soh_adapter=None):
+def run_scenario(cycle, policy, scenario_name, soh_source, soh_adapter=None, cycle_name="UDDS"):
     """Run one scenario episode."""
 
     print(f"\n{'='*70}")
-    print(f"SCENARIO: {scenario_name}")
+    print(f"SCENARIO: {scenario_name} | CYCLE: {cycle_name}")
     print(f"{'='*70}")
 
     params = IntegratedPowertrainParameters(
@@ -89,6 +105,7 @@ def run_scenario(cycle, policy, scenario_name, soh_source, soh_adapter=None):
     )
 
     obs, info = env.reset()
+    soc_start = float(env.powertrain.battery.state.soc)
 
     # Initial state
     initial_soc = obs[2]
@@ -128,15 +145,28 @@ def run_scenario(cycle, policy, scenario_name, soh_source, soh_adapter=None):
             print(f"  Step {timesteps:4d} | Reward: {episode_reward:12.2f} | "
                   f"EMS SOH: {ems_soh[-1]:.6f} | True SOH: {true_soh[-1]:.6f}")
 
-    # Final state
+    # Final state (after the last step)
+    soc_end = float(env.powertrain.battery.state.soc)
+    final_true_battery_soh = env.powertrain.health_interface.get_true_battery_soh()
+    energy_kwh = (soc_start - soc_end) * PACK_CAPACITY_AH * PACK_OCV_V / 1000.0
+    distance_km = float(np.trapz(cycle[:, 1] / 3.6, cycle[:, 0]) / 1000.0)
+    completed = timesteps >= len(cycle) - 1
+
     final_soc = soc_hist[-1]
     final_true_soh = true_soh[-1]
     final_ems_soh = ems_soh[-1]
 
     # Compute metrics
     results = {
+        "cycle": cycle_name,
         "scenario": scenario_name,
         "timesteps": timesteps,
+        "cycle_completed": bool(completed),
+        "distance_km": distance_km,
+        "energy_kwh": float(energy_kwh),
+        "energy_wh_per_km": float(1000.0 * energy_kwh / distance_km) if completed else None,
+        "soc_end": soc_end,
+        "final_true_soh_after_cycle": float(final_true_battery_soh),
         "episode_reward": float(episode_reward),
         "initial_soc": float(initial_soc),
         "initial_ems_soh": float(ems_soh[0]),
@@ -165,126 +195,110 @@ def run_scenario(cycle, policy, scenario_name, soh_source, soh_adapter=None):
     return results
 
 
+SCENARIOS = [
+    ("TRUE_SOH", None),
+    ("BMS_EST_SOH", 0.0),
+    ("NEGATIVE_BIAS_1PP", -0.01),
+    ("NEGATIVE_BIAS_3PP", -0.03),
+    ("NEGATIVE_BIAS_5PP", -0.05),
+    ("NEGATIVE_BIAS_20PP", -0.20),
+]
+
+
+def compare(results):
+    """Compare every scenario with TRUE_SOH on the same cycle."""
+    baseline = next((r for r in results if r["scenario"] == "TRUE_SOH"), None)
+    comps = []
+    if baseline is None:
+        return comps
+    for r in results:
+        if r["scenario"] == "TRUE_SOH":
+            continue
+        comps.append({
+            "cycle": r["cycle"],
+            "scenario": r["scenario"],
+            "soh_error_mean": r["mean_soh_error"],
+            "reward_diff": r["episode_reward"] - baseline["episode_reward"],
+            "reward_pct": 100.0 * (r["episode_reward"] - baseline["episode_reward"]) / abs(baseline["episode_reward"]),
+            "energy_diff_wh": 1000.0 * (r["energy_kwh"] - baseline["energy_kwh"]),
+            "energy_pct": 100.0 * (r["energy_kwh"] - baseline["energy_kwh"]) / baseline["energy_kwh"],
+            "sigma_diff": (r["mean_sigma_tor"] - baseline["mean_sigma_tor"]) if r["mean_sigma_tor"] is not None else None,
+            "final_true_soh_diff": r["final_true_soh_after_cycle"] - baseline["final_true_soh_after_cycle"],
+            "cycle_completed": r["cycle_completed"],
+        })
+    return comps
+
+
 def main():
-    """Execute Task 3 sensitivity analysis."""
+    """Execute Task 3 sensitivity analysis on all cycles."""
 
-    print("="*70)
+    print("=" * 70)
     print("TASK 3: SOH ESTIMATION ERROR SENSITIVITY ANALYSIS")
-    print("="*70)
-    print(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    print()
+    print("Reward and constraints evaluated on TRUE physical SOH")
+    print("=" * 70)
+    print(f"Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
 
-    # Load cycle
-    cycle = load_udds()
-    print(f"UDDS: {len(cycle)} timesteps, {cycle[-1,0]:.1f} seconds\n")
-
-    # Load BMS trace
     trace_path = project_root / "data" / "bms_soh_trace.npz"
     base_adapter = SOHTraceAdapter(trace_file=str(trace_path))
     print(f"BMS Trace: {len(base_adapter.time_seconds)} samples")
     print(f"Initial BMS SOH: {base_adapter.get_soh_at_time(0.0):.6f}\n")
 
-    # Policy
     policy = HealthAwareDeterministicPolicy(sigma_base=0.5, soh_sensitivity=0.1)
     print(f"Policy: {policy}\n")
 
-    print("="*70)
-    print("RUNNING EXPERIMENTS")
-    print("="*70)
-
     all_results = []
+    all_comparisons = []
 
-    # Scenario 1: TRUE_SOH
-    try:
-        result = run_scenario(cycle, policy, "TRUE_SOH", SOHSource.TRUE_PHYSICAL, None)
-        all_results.append(result)
-    except Exception as e:
-        print(f"[ERROR] TRUE_SOH failed: {e}")
-        import traceback
-        traceback.print_exc()
+    for cycle_name in CYCLES:
+        cycle = load_cycle(cycle_name)
+        print(f"\n#### {cycle_name}: {len(cycle)} timesteps, {cycle[-1, 0]:.1f} s")
+        cycle_results = []
+        for scenario, bias in SCENARIOS:
+            try:
+                if hasattr(base_adapter, "reset"):
+                    base_adapter.reset()
+                if bias is None:
+                    r = run_scenario(cycle, policy, scenario, SOHSource.TRUE_PHYSICAL, None, cycle_name)
+                else:
+                    adapter = base_adapter if bias == 0.0 else BiasedSOHTraceAdapter(base_adapter, bias)
+                    r = run_scenario(cycle, policy, scenario, SOHSource.BMS_ESTIMATED, adapter, cycle_name)
+                cycle_results.append(r)
+            except Exception as e:
+                print(f"[ERROR] {cycle_name}/{scenario} failed: {e}")
+                import traceback
+                traceback.print_exc()
+        all_results.extend(cycle_results)
+        all_comparisons.extend(compare(cycle_results))
 
-    # Scenario 2: LSTM_SOH
-    try:
-        result = run_scenario(cycle, policy, "LSTM_SOH", SOHSource.BMS_ESTIMATED, base_adapter)
-        all_results.append(result)
-    except Exception as e:
-        print(f"[ERROR] LSTM_SOH failed: {e}")
-        import traceback
-        traceback.print_exc()
+    if not all_results:
+        return
 
-    # Scenario 3: NEGATIVE_BIAS_1PP
-    try:
-        biased_adapter = BiasedSOHTraceAdapter(base_adapter, -0.01)
-        result = run_scenario(cycle, policy, "NEGATIVE_BIAS_1PP", SOHSource.BMS_ESTIMATED, biased_adapter)
-        all_results.append(result)
-    except Exception as e:
-        print(f"[ERROR] NEGATIVE_BIAS_1PP failed: {e}")
-        import traceback
-        traceback.print_exc()
+    df = pd.DataFrame(all_results)
+    df.to_csv(OUTPUT_DIR / "TASK3_ALL_CYCLES_RESULTS.csv", index=False)
+    # UDDS-only file kept under the original name for the existing reports
+    df[df["cycle"] == "UDDS"].to_csv(OUTPUT_DIR / "TASK3_EXPERIMENT_RESULTS.csv", index=False)
+    pd.DataFrame(all_comparisons).to_csv(OUTPUT_DIR / "TASK3_COMPARISON_VS_TRUE.csv", index=False)
 
-    # Scenario 4: NEGATIVE_BIAS_3PP
-    try:
-        biased_adapter = BiasedSOHTraceAdapter(base_adapter, -0.03)
-        result = run_scenario(cycle, policy, "NEGATIVE_BIAS_3PP", SOHSource.BMS_ESTIMATED, biased_adapter)
-        all_results.append(result)
-    except Exception as e:
-        print(f"[ERROR] NEGATIVE_BIAS_3PP failed: {e}")
-        import traceback
-        traceback.print_exc()
+    summary = {
+        "date": datetime.now().isoformat(),
+        "task": "Task 3: SOH Sensitivity",
+        "correction": "Reward and constraints use TRUE physical SOH; estimate only enters the policy observation.",
+        "cycles": CYCLES,
+        "scenarios": [s for s, _ in SCENARIOS],
+        "results": all_results,
+        "sensitivity": {"baseline": "TRUE_SOH", "comparisons": all_comparisons},
+    }
+    with open(OUTPUT_DIR / "TASK3_SUMMARY.json", "w") as f:
+        json.dump(summary, f, indent=2)
 
-    # Scenario 5: NEGATIVE_BIAS_5PP
-    try:
-        biased_adapter = BiasedSOHTraceAdapter(base_adapter, -0.05)
-        result = run_scenario(cycle, policy, "NEGATIVE_BIAS_5PP", SOHSource.BMS_ESTIMATED, biased_adapter)
-        all_results.append(result)
-    except Exception as e:
-        print(f"[ERROR] NEGATIVE_BIAS_5PP failed: {e}")
-        import traceback
-        traceback.print_exc()
-
-    # Save results
-    if all_results:
-        df = pd.DataFrame(all_results)
-        csv_path = OUTPUT_DIR / "TASK3_EXPERIMENT_RESULTS.csv"
-        df.to_csv(csv_path, index=False)
-        print(f"\nSaved: {csv_path}")
-
-        # Sensitivity analysis
-        baseline = next((r for r in all_results if r['scenario'] == 'TRUE_SOH'), None)
-
-        if baseline:
-            comparisons = []
-            for r in all_results:
-                if r['scenario'] == 'TRUE_SOH':
-                    continue
-
-                comp = {
-                    "scenario": r['scenario'],
-                    "soh_error": r['mean_soh_error'],
-                    "reward_diff": r['episode_reward'] - baseline['episode_reward'],
-                    "reward_pct": 100.0 * (r['episode_reward'] - baseline['episode_reward']) / abs(baseline['episode_reward']) if baseline['episode_reward'] != 0 else None,
-                    "sigma_diff": r['mean_sigma_tor'] - baseline['mean_sigma_tor'] if r['mean_sigma_tor'] and baseline['mean_sigma_tor'] else None,
-                }
-                comparisons.append(comp)
-
-            summary = {
-                "date": datetime.now().isoformat(),
-                "institution": "NSUT",
-                "task": "Task 3: SOH Sensitivity",
-                "cycle": "UDDS",
-                "scenarios": [r['scenario'] for r in all_results],
-                "results": all_results,
-                "sensitivity": {"baseline": "TRUE_SOH", "comparisons": comparisons}
-            }
-
-            json_path = OUTPUT_DIR / "TASK3_SUMMARY.json"
-            with open(json_path, 'w') as f:
-                json.dump(summary, f, indent=2)
-            print(f"Saved: {json_path}")
-
-    print("\n" + "="*70)
-    print("TASK 3 COMPLETE")
-    print("="*70)
+    print("\n" + "=" * 70)
+    print("SUMMARY vs TRUE_SOH")
+    print("=" * 70)
+    for c in all_comparisons:
+        print(f"{c['cycle']:13} {c['scenario']:19} reward {c['reward_pct']:+.5f}%  "
+              f"energy {c['energy_diff_wh']:+8.3f} Wh ({c['energy_pct']:+.4f}%)  "
+              f"sigma {c['sigma_diff']:+.4f}  completed={c['cycle_completed']}")
+    print(f"\nSaved to {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":

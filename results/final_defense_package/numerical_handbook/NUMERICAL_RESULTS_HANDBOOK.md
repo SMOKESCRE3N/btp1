@@ -5,6 +5,22 @@
 
 ---
 
+> **CORRECTION, 8 Dec 2026: replaces every Task 2 / Task 3 reward and energy figure in the original text.**
+>
+> The earlier "+1.87 % reward" was caused by a bug. In BMS_ESTIMATED mode the *estimated* SOH was fed into the Wu et al. reward and the safety-constraint checks as well as into the policy, so the reward measured the estimate rather than the vehicle. The environment now gives the estimate **only to the policy's observation**; the plant, the reward and the constraints use the **true physical SOH** (`ems_yash/hev-rl-project/src/environment/rl_environment.py`). Task 3 was then re-run on three cycles (`run_task3_fixed.py` → `results/task3_soh_error_sensitivity/`).
+>
+> | Cycle | Distance | Energy, TRUE_SOH | BMS_EST_SOH (−4.7 pp) | BMS − 5 pp (−9.7 pp) | BMS − 20 pp (−24.7 pp, stress) |
+> |---|---|---|---|---|---|
+> | UDDS | 11.99 km | 1.4221 kWh (118.6 Wh/km) | reward +0.004 %, energy −0.49 Wh | reward +0.008 %, energy −1.06 Wh | reward +0.021 %, energy −2.67 Wh |
+> | HWFET | 16.51 km | 2.3188 kWh (140.5 Wh/km) | reward +0.001 %, energy −0.05 Wh | reward +0.003 %, energy −0.14 Wh | reward +0.007 %, energy −0.32 Wh |
+> | WLTC Class 3b | 23.27 km | 3.3344 kWh (143.3 Wh/km) | reward +0.003 %, energy −0.33 Wh | reward +0.007 %, energy −0.78 Wh | reward +0.018 %, energy −2.33 Wh |
+>
+> **What this means:** on a 12–23 km cycle a 5–25 pp SOH error changes reward by less than 0.03 % and energy by less than 3 Wh (under 0.2 %). The policy still shifts the torque split as designed (Δσ ≈ 0.1 × ΔSOH), but the energy effect of that shift is negligible. There is **no +1.87 % benefit**. All 18 episodes completed with no constraint violation, including the −20 pp stress case, which previously ended at step 1 because the constraint check read the biased estimate. The final physical SOH is the same in every scenario of a cycle (difference < 2 × 10⁻⁷).
+>
+> **Other corrections:** the simulated vehicle is 1,635 kg (Cd 0.25, A 2.16 m², f 0.016) with a 72 Ah × 255.5 V ≈ 18.4 kWh pack, not 1,800 kg / 50 kWh. The SOH trace comes from the hybrid CNN-TCN-LSTM-Attention model applied to all four NASA cells, so the scenario formerly called LSTM_SOH is now BMS_EST_SOH. The TRUE_SOH reward re-runs to 1,272,724 (the original run gave 1,272,733; the 9-point difference comes from library versions, not the fix).
+
+---
+
 ## QUICK REFERENCE: CRITICAL NUMBERS
 
 **Use this page for rapid fact-checking during defense.**
@@ -32,8 +48,8 @@
 | **BMS trace predictions** | **556** | Over 11,100 hours |
 | **BMS trace interval** | **20 hours** | 72,000 seconds |
 | **Matched experiment arms** | **2** | TRUE vs BMS_ESTIMATED |
-| **TRUE_PHYSICAL reward** | **1,272,733** | Baseline |
-| **BMS_ESTIMATED reward** | **1,296,525** | +23,793 (+1.9%) |
+| **TRUE_PHYSICAL reward** | **1,272,724** | Baseline |
+| **BMS_ESTIMATED reward** | **1,272,774** | +50 (+0.004%) |
 | **TRUE final physical SOH** | **0.999713** | Minimal degradation |
 | **BMS final physical SOH** | **0.999713** | Identical (no leakage) |
 | **TRUE final EMS SOH** | 0.999713 | Perfect information |
@@ -50,7 +66,7 @@
 | **Physical SOH (all scenarios)** | **0.999713** | Identical |
 | **Max physical SOH difference** | **< 0.000001** | Numerical precision |
 | **Torque split sensitivity** | **~0.1 × SOH_error** | Linear relationship |
-| **Energy impact** | **+1.87%** | With 5-10% errors |
+| **Energy impact** | **−0.5 to −1.1 Wh (−0.03 % to −0.07 %)** | UDDS, 5–10 pp errors; reward ≤ +0.01 % |
 | **Constraint violations** | **0** | Across all scenarios |
 | **Total timesteps** | **6,845** | 5 scenarios × 1,369 |
 | **TRUE_SOH sigma** | 0.500016 | Baseline |
@@ -310,10 +326,10 @@
 
 | Parameter | Value | Units | Notes |
 |-----------|-------|-------|-------|
-| **Vehicle mass** | 1,800 | kg | Typical mid-size BEV |
-| **Battery capacity** | 50 | kWh | Energy storage |
-| **Battery voltage (nominal)** | 255.5 | V | LiFePO₄ chemistry |
-| **Battery capacity (Ah)** | 72 | Ah | 50 kWh / 255.5 V |
+| **Vehicle mass** | 1,635 | kg | Wu et al. Table 1 |
+| **Battery capacity** | ≈ 18.4 | kWh | 72 Ah × 255.5 V |
+| **Battery voltage (nominal)** | 255.5 | V | OCV used for energy |
+| **Battery capacity (Ah)** | 72 | Ah | Simulator default |
 | **Motor 1 type** | Electric motor | — | Independent control |
 | **Motor 2 type** | Electric motor | — | Independent control |
 | **Propulsion architecture** | Dual-motor | — | Two independent motors |
@@ -433,7 +449,7 @@
 | Driving cycle | UDDS | — | Urban profile |
 | Cycle duration | **1,369** | seconds | 22.8 minutes |
 | Number of timesteps | **1,370** | steps | 1-second intervals |
-| Vehicle mass | 1,800 | kg | Fixed |
+| Vehicle mass | 1,635 | kg | Fixed |
 | Battery capacity | 50 | kWh | Fixed |
 | Timestep | **1.0** | second | Simulation interval |
 | Policy | Deterministic | — | sigma = 0.5 + 0.1×(1-SOH) |
@@ -461,15 +477,15 @@
 
 | Metric | TRUE_PHYSICAL | BMS_ESTIMATED | Difference | % Change |
 |--------|---------------|---------------|------------|----------|
-| **Episode reward** | **1,272,733** | **1,296,525** | **+23,793** | **+1.87%** |
+| **Episode reward** | **1,272,724** | **1,272,774** | **+50** | **+0.004%** |
 
 **State of Charge**
 
 | Metric | TRUE_PHYSICAL | BMS_ESTIMATED | Difference | Abs. Difference |
 |--------|---------------|---------------|------------|-----------------|
 | Initial SOC | 0.600000 | 0.600000 | 0.000000 | 0.0% |
-| **Final SOC** | **0.522701** | **0.522728** | **+0.000027** | 0.0052% |
-| SOC consumed | 0.077299 | 0.077272 | -0.000027 | — |
+| **Final SOC** | **0.522696** | **0.522722** | **+0.000026** | 0.0050% |
+| SOC consumed | 0.077304 | 0.077278 | -0.000026 | — |
 
 **State of Health (Critical for Validation)**
 
@@ -496,7 +512,7 @@
 2. ✅ **Identical final physical SOH** (0.999713 both arms) → Confirms no data leakage
 3. ✅ **Different final EMS SOH** (0.999713 vs 0.953307) → Confirms separation working
 4. ✅ **Policy responded to SOH difference** (+0.47% more Motor 1 load in BMS_ESTIMATED)
-5. ⚠️ **Slightly higher reward with BMS error** (+1.87%) → Short-term artifact, see Task 3 analysis
+5. ✅ **Reward essentially unchanged** (+0.004 %) once the reward uses true SOH (corrected 8 Dec 2026)
 
 ### 2.7 Reward Function Configuration
 
@@ -557,7 +573,7 @@
 | Driving cycle | UDDS | — | Urban profile |
 | Cycle duration | **1,369** | seconds | 22.8 minutes |
 | Number of timesteps | **1,370** | steps | 1-second intervals |
-| Vehicle mass | 1,800 | kg | Fixed |
+| Vehicle mass | 1,635 | kg | Fixed |
 | Battery capacity | 50 | kWh | Fixed |
 | Timestep | 1.0 | second | Simulation interval |
 | Policy | Deterministic | — | sigma = 0.5 + 0.1×(1-SOH) |
@@ -568,7 +584,7 @@
 | Scenario | EMS Receives | Initial EMS Battery SOH | SOH Error | Bias Applied | Purpose |
 |----------|--------------|-------------------------|-----------|--------------|---------|
 | **TRUE_SOH** | Physical SOH (perfect) | **1.000000** | **0.00%** | None | Baseline (optimal) |
-| **LSTM_SOH** | BMS predictions | **0.953307** | **-4.67%** | 0% | Natural AI error |
+| **BMS_EST_SOH** | BMS predictions | **0.953307** | **-4.67%** | 0% | Natural AI error |
 | **BIAS_1PP** | BMS - 1% | **0.943307** | **-5.67%** | -1% | Small additional bias |
 | **BIAS_3PP** | BMS - 3% | **0.923307** | **-7.67%** | -3% | Moderate additional bias |
 | **BIAS_5PP** | BMS - 5% | **0.903307** | **-9.67%** | -5% | Large additional bias |
@@ -587,7 +603,7 @@
 | Scenario | Timesteps | Success | Violations | Duration (s) | Status |
 |----------|-----------|---------|------------|--------------|--------|
 | TRUE_SOH | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
-| LSTM_SOH | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
+| BMS_EST_SOH | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
 | BIAS_1PP | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
 | BIAS_3PP | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
 | BIAS_5PP | 1,369 | ✅ Yes | 0 | 1,369 | Complete |
@@ -599,23 +615,23 @@
 
 | Scenario | SOH Error | Reward | Δ from Baseline | % Change | Interpretation |
 |----------|-----------|--------|-----------------|----------|----------------|
-| TRUE_SOH | 0.00% | **1,272,733** | 0 (baseline) | 0.00% | Optimal (perfect SOH) |
-| LSTM_SOH | -4.67% | **1,296,525** | **+23,793** | **+1.87%** | Natural error |
-| BIAS_1PP | -5.67% | **1,296,538** | **+23,805** | **+1.87%** | Small bias |
-| BIAS_3PP | -7.67% | **1,296,563** | **+23,831** | **+1.87%** | Moderate bias |
-| BIAS_5PP | -9.67% | **1,296,588** | **+23,855** | **+1.87%** | Large bias |
+| TRUE_SOH | 0.00% | **1,272,724** | 0 (baseline) | 0.00% | Optimal (perfect SOH) |
+| BMS_EST_SOH | -4.67% | **1,272,774** | **+50** | **+0.004%** | Natural error |
+| BIAS_1PP | -5.67% | **1,272,786** | **+62** | **+0.005%** | Small bias |
+| BIAS_3PP | -7.67% | **1,272,809** | **+85** | **+0.007%** | Moderate bias |
+| BIAS_5PP | -9.67% | **1,272,831** | **+107** | **+0.008%** | Large bias |
 
-**Interpretation:** Conservative SOH underestimation (5-10% error) produced +1.87% higher reward in short 23-minute cycle. This is likely a **short-term artifact** where conservative behavior aligned with efficient operating regions. Long-term impact uncertain, requires 1000+ km episodes.
+**Interpretation (corrected 8 Dec 2026):** with the reward computed on the true physical SOH, a 5–10 pp underestimate changes the reward by under 0.01 % and saves 0.5–1.1 Wh on UDDS. The old +1.87 % came from the estimate leaking into the reward. HWFET and WLTC Class 3b give the same picture (see the correction box at the top).
 
 **State of Charge**
 
 | Scenario | Initial SOC | Final SOC | SOC Change | Final SOC (All ~Equal) |
 |----------|-------------|-----------|------------|------------------------|
-| TRUE_SOH | 0.600 | **0.522701** | -0.077299 | ✅ 0.5227 |
-| LSTM_SOH | 0.600 | **0.522728** | -0.077272 | ✅ 0.5227 |
-| BIAS_1PP | 0.600 | **0.522728** | -0.077272 | ✅ 0.5227 |
-| BIAS_3PP | 0.600 | **0.522728** | -0.077272 | ✅ 0.5227 |
-| BIAS_5PP | 0.600 | **0.522728** | -0.077272 | ✅ 0.5227 |
+| TRUE_SOH | 0.600 | **0.522696** | -0.077304 | ✅ 0.5227 |
+| BMS_EST_SOH | 0.600 | **0.522722** | -0.077278 | ✅ 0.5227 |
+| BIAS_1PP | 0.600 | **0.522729** | -0.077271 | ✅ 0.5227 |
+| BIAS_3PP | 0.600 | **0.522741** | -0.077259 | ✅ 0.5227 |
+| BIAS_5PP | 0.600 | **0.522753** | -0.077247 | ✅ 0.5227 |
 
 **Analysis:** Final SOC nearly identical across all scenarios (~52.27%). Small variations (< 0.00003) within numerical precision.
 
@@ -624,7 +640,7 @@
 | Scenario | SOH Error | Final Physical SOH | Final EMS SOH | Physical-EMS Gap | Physical SOH Independence |
 |----------|-----------|--------------------|--------------|--------------------|---------------------------|
 | TRUE_SOH | 0.00% | **0.999713** | **0.999713** | 0.000000 | ✅ Baseline |
-| LSTM_SOH | -4.67% | **0.999713** | **0.953307** | -0.046406 | ✅ Identical physical |
+| BMS_EST_SOH | -4.67% | **0.999713** | **0.953307** | -0.046406 | ✅ Identical physical |
 | BIAS_1PP | -5.67% | **0.999713** | **0.943307** | -0.056406 | ✅ Identical physical |
 | BIAS_3PP | -7.67% | **0.999713** | **0.923307** | -0.076406 | ✅ Identical physical |
 | BIAS_5PP | -9.67% | **0.999713** | **0.903307** | -0.096406 | ✅ Identical physical |
@@ -638,7 +654,7 @@
 | Scenario | SOH Error | Mean Sigma_tor | Δ from Baseline | % Change | Expected (Formula) |
 |----------|-----------|----------------|-----------------|----------|--------------------|
 | TRUE_SOH | 0.00% | **0.500016** | 0.000000 | 0.00% | 0.5000 |
-| LSTM_SOH | -4.67% | **0.504669** | **+0.004653** | **+0.93%** | 0.5047 |
+| BMS_EST_SOH | -4.67% | **0.504669** | **+0.004653** | **+0.93%** | 0.5047 |
 | BIAS_1PP | -5.67% | **0.505669** | **+0.005653** | **+1.13%** | 0.5057 |
 | BIAS_3PP | -7.67% | **0.507669** | **+0.007653** | **+1.53%** | 0.5077 |
 | BIAS_5PP | -9.67% | **0.509669** | **+0.009653** | **+1.93%** | 0.5097 |
@@ -655,7 +671,7 @@
 ```
 Policy: sigma = 0.5 + 0.1 × (1 - SOH)
 
-LSTM_SOH: SOH = 0.953307
+BMS_EST_SOH: SOH = 0.953307
 Expected: sigma = 0.5 + 0.1 × (1 - 0.953307) = 0.5 + 0.1 × 0.046693 = 0.504669 ✅
 Actual: sigma = 0.504669 ✅ MATCH
 ```
@@ -678,11 +694,11 @@ Actual: sigma = 0.504669 ✅ MATCH
 
 | Metric | Range Across Scenarios | Variation |
 |--------|------------------------|-----------|
-| Reward change | +1.87% (all error scenarios) | Constant |
+| Reward change | +0.004 % to +0.008 % | Grows with error, all negligible |
 | Final SOC | 0.5227 ± 0.00003 | Negligible |
 | Final physical SOH | 0.999713 ± 0.000001 | Negligible |
 
-**Conclusion:** Small energy impact (+1.87%) with 5-10% SOH errors. Likely short-term artifact requiring longer episodes for validation.
+**Conclusion:** Negligible energy impact (≤ 1.1 Wh, ≤ 0.08 %) with 5–10 pp SOH errors on a 12 km cycle.
 
 ### 3.5 Validation Test Results
 
@@ -719,7 +735,7 @@ Actual: sigma = 0.504669 ✅ MATCH
 |--------|------------|------------------|--------------|------------------|
 | **SOH error** | -4.67% (natural) | -9.67% (with bias) | — | 0.00% (independent) |
 | **Torque shift** | — | — | +0.97% more Motor 1 | — |
-| **Energy impact** | — | — | +1.87% reward | — |
+| **Energy impact** | — | — | −1.06 Wh (−0.07 %), reward +0.008 % | — |
 | **Violations** | — | — | 0 | 0 |
 
 **Attenuation Factor:** BMS error (9.67%) → Torque shift (0.97%) → ~10× attenuation by policy sensitivity (0.10)
@@ -755,7 +771,7 @@ Actual: sigma = 0.504669 ✅ MATCH
 
 | Error Type | Min Error | Max Error | Range | Scenarios |
 |------------|-----------|-----------|-------|-----------|
-| Natural (LSTM) | -4.67% | -4.67% | Single point | LSTM_SOH |
+| Natural (LSTM) | -4.67% | -4.67% | Single point | BMS_EST_SOH |
 | With injected bias | -5.67% | -9.67% | 4 percentage points | BIAS_1PP/3PP/5PP |
 | **Combined range** | **0.00%** | **-9.67%** | **9.67 pp** | **TRUE + 4 error scenarios** |
 
@@ -764,7 +780,7 @@ Actual: sigma = 0.504669 ✅ MATCH
 - ✅ Zero constraint violations
 - ✅ Physical SOH independent (< 10⁻⁶ difference)
 - ✅ Predictable linear policy response (Δσ ≈ 0.1 × ΔSOH)
-- ✅ Small energy impact (+1.87%, robust performance)
+- ✅ Negligible energy impact (≤ 0.01 % reward, ≤ 1.1 Wh)
 
 **Conclusion:** System robust to 5-10% SOH estimation errors. No catastrophic failures despite significant errors.
 
@@ -797,11 +813,11 @@ Actual: sigma = 0.504669 ✅ MATCH
 | Limitation | Impact | Mitigation Strategy |
 |------------|--------|---------------------|
 | **Short episode** | 23 minutes insufficient for cumulative effects | Acknowledged as immediate response test |
-| **Single driving cycle** | UDDS urban only (no highway, aggressive) | Limited operating point diversity |
+| **Few, short driving cycles** | UDDS, HWFET, WLTC Class 3b (12–23 km each) | Limited operating point diversity |
 | **Conservative policy sensitivity** | 0.1 chosen for feasibility, may underestimate production | Production may use 0.2-0.5, our results conservative |
 | **Positive bias not tested** | Only underestimation (negative bias) | Asymmetric understanding, requires future work |
 | **Single repetition per scenario** | No variance estimate, cannot test significance | Report as preliminary, pattern-based |
-| **Reward improvement artifact** | +1.87% likely short-term anomaly | Explicitly flagged as requiring long-term validation |
+| **Reward leak (fixed 8 Dec 2026)** | Old +1.87 % came from estimated SOH in the reward | Reward and constraints now use true SOH |
 
 ### 5.4 Cross-Task Limitations
 
@@ -829,7 +845,7 @@ Actual: sigma = 0.504669 ✅ MATCH
 | Claim | Evidence Weakness | Why Uncertain |
 |-------|-------------------|---------------|
 | LSTM significantly better than CNN-LSTM | **Weak** | Only 2 seeds, MAE difference (0.048 vs 0.049) within noise |
-| +1.87% energy impact generalizes | **Weak** | Single episode, short duration, specific cycle, likely artifact |
+| Negligible energy impact holds over long horizons | **Weak** | Only 12–23 km episodes; degradation over 1000+ km not simulated |
 | Findings generalize to production vehicles | **Weak** | Small dataset, lab conditions, single chemistry, simulation-only |
 
 **Honest Summary:** Our strongest claims are about the interface architecture (physical independence) and policy response (torque sensitivity). Our weakest claims are about energy impact generalization and production vehicle performance. We report all findings transparently with appropriate caveats.

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTP Defense Review</title>
+<meta name="claude:search" content="A reviewer's report on a B.Tech project that links an AI battery health estimator to an electric-vehicle energy manager. It maps each error found onto the project pipeline, shows corrected result tables and charts, compares the work with its two base papers, and lists fixes and likely examiner questions. Reads like a journal referee report or a marked-up thesis review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a referee report, firm and exact, written to help the team pass tomorrow
+   IDEA a pharmacy-style label on the project: what was checked, what failed, the dose of fixes
+   PICTURE the project pipeline as one route of stations, each stamped with the errors found there
+   COLOUR white ground, emerald for verified, pink and deep rose for errors, black ink; night #04140d
+   TYPE Schibsted Grotesk 800 for titles and figures, Schibsted Grotesk for text
+   LAYOUT verdict and score across the top, pipeline full width beneath; sections as full-width bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111111,#e8f2ed);--mut:light-dark(#555b58,#9fb3aa);--em:light-dark(#00a86b,#2fd197);--emt:light-dark(#e3f6ee,#0b2b1f);--pk:light-dark(#ffd6e0,#3a1220);--rose:light-dark(#b3123f,#ff7a9c);--line:light-dark(#dcdcdc,#1f3a2f);--card:light-dark(#ffffff,#071d14);--amb:light-dark(#8a5a00,#f0c060);--ambt:light-dark(#fff1d0,#2c2208)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--emt);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.top{background:var(--emt);border-bottom:1px solid var(--line)}
+.head{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:end}
+.lede{font-size:18px;margin-top:14px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:2px;background:var(--line);border:1px solid var(--line)}
+.score div{background:var(--card);padding:14px 16px}
+.big{font-size:clamp(28px,3.3vw,46px);font-weight:800;line-height:1;white-space:nowrap}
+.score .now .big{color:var(--rose)}.score .fix .big{color:var(--em)}
+.lab{font-size:14px;color:var(--mut)}
+.route{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative}
+.route li{position:relative;padding:0 6px}
+.route li::before{content:"";position:absolute;top:21px;left:0;right:0;height:6px;background:var(--ink)}
+.route li:first-child::before{left:50%}.route li:last-child::before{right:50%}
+.stop{position:relative;width:48px;height:48px;border-radius:50%;margin:0 auto;background:var(--card);border:6px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:15px}
+.stop.bad{background:var(--pk);border-color:var(--rose)}
+.stop.ok{background:var(--emt);border-color:var(--em)}
+.sn{text-align:center;font-weight:700;margin-top:8px;line-height:1.2;font-size:15px}
+.sd{text-align:center;font-size:13.5px;color:var(--mut);margin-top:3px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:1px 7px;border-radius:3px;white-space:nowrap;text-decoration:none}
+.tag.c{background:var(--rose);color:var(--bg)}.tag.m{background:var(--ambt);color:var(--amb);border:1px solid var(--amb)}.tag.g{background:var(--em);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:22px;font-size:14px;color:var(--mut)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;font-size:14.5px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--ink);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.err{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:26px 0;border-top:1px solid var(--line)}
+.err:first-of-type{border-top:0}
+.code{display:inline-block;font-weight:800;color:var(--rose);font-size:15px;margin-bottom:4px}
+.claim{background:var(--pk);padding:10px 14px;margin:10px 0;border-left:0;border-radius:4px}
+.fact{background:var(--emt);padding:10px 14px;margin:10px 0;border-radius:4px}
+.claim b,.fact b{display:block;font-size:13.5px;margin-bottom:2px}
+.fixl{font-weight:600}
+.panel{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--card)}
+.ph{font-weight:700;font-size:15px;margin-bottom:4px}
+.pn{font-size:13.5px;color:var(--mut);margin-bottom:12px}
+.grp{margin-bottom:12px}
+.gl{font-weight:700;font-size:14px;margin-bottom:4px}
+.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;font-size:13.5px;margin:3px 0}
+.track{position:relative;height:14px;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:2px}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.b-r{background:var(--mut)}.b-l{background:var(--ink)}.b-c{background:var(--em)}
+.b-o{background:var(--rose)}.b-t{background:var(--em)}.b-e{background:var(--amb)}
+.ghost{position:absolute;top:-4px;bottom:-4px;width:0;border-left:3px dashed var(--rose)}
+.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.off{color:var(--rose);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.tw{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hot td{background:var(--pk)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.list{margin:0;padding-left:20px}.list li{margin-bottom:9px;max-width:75ch}
+.alt{background:var(--emt)}
+.ok h3{color:var(--em)}
+.plan{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plan li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.plan li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.plan label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.plan input{width:20px;height:20px;margin-top:3px;accent-color:var(--em);flex:none}
+.plan input:checked+span{text-decoration:line-through;color:var(--mut)}
+.qa details{border-top:1px solid var(--line);padding:12px 0}
+.qa summary{font-weight:700;cursor:pointer;min-height:32px}
+.qa details p{margin-top:8px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font-size:13.5px;overflow-x:auto;margin:0}
+.cp{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:6px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:8px}
+.cp:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.small{font-size:14px;color:var(--mut)}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.head,.err,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.route{grid-template-columns:minmax(0,1fr);gap:0}.route li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 14px;padding:0 0 16px}.route li::before{left:21px;right:auto;top:0;bottom:0;width:6px;height:auto}.route li:first-child::before{left:21px;top:24px}.route li:last-child::before{bottom:auto;height:24px;right:auto}.stop{margin:0;grid-row:span 3}.sn,.sd{text-align:left;margin-top:0}.sn{align-self:end}.tags{justify-content:flex-start;margin-top:2px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:700;flex:none}.row{grid-template-columns:4.6em minmax(0,1fr) 4.4em}}
+@media(prefers-reduced-motion:no-preference){.bar{animation:grow .7s ease-out both}@keyframes grow{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<div class="head">
+<div>
+<h1>Five results in the final package don't survive a re-check. Fix them tonight and the project holds up.</h1>
+<p class="lede">The research question is strong: what does an imperfect AI estimate of battery health do to a health-aware energy manager? The mid-sem framed it well. But the per-battery BMS table, the "+1.87 % reward" finding, the BMS trace and the vehicle specs in the final report contradict the repo's own raw outputs and code.</p>
+<p class="fixl">Update 8 Dec: C2 (the reward leak) and C4 (the vehicle specs) are fixed in code and in all four documents. Task 3 was re-run on three cycles, and the SOH error turns out to have a negligible energy effect. <a href="#c2">See C2</a>.</p>
+</div>
+<div class="score" aria-label="Score">
+<div class="now"><div class="big">5.5/10</div><div class="lab">As the package stands</div></div>
+<div class="fix"><div class="big">7.5–8</div><div class="lab">After tonight's corrections</div></div>
+</div>
+</div>
+
+<ol class="route" aria-label="Project pipeline with findings at each stage">
+<li><div class="stop ok">1</div><div class="sn">NASA cells</div><div class="sd">B0005, 06, 07, 18 · 636 cycles</div><div class="tags"><a class="tag m" href="#major">M2 label</a></div></li>
+<li><div class="stop bad">2</div><div class="sn">ICA / DV / DC features</div><div class="sd">SG filter, 300-pt voltage grid</div><div class="tags"><a class="tag m" href="#major">M1 artifacts</a></div></li>
+<li><div class="stop bad">3</div><div class="sn">SOH models, LOBO</div><div class="sd">Ridge, LSTM, CNN-LSTM, hybrid</div><div class="tags"><a class="tag c" href="#c1">C1</a><a class="tag m" href="#major">M3 M4 M5</a></div></li>
+<li><div class="stop bad">4</div><div class="sn">BMS SOH trace</div><div class="sd">556 predictions, sample-and-hold</div><div class="tags"><a class="tag c" href="#c3">C3</a></div></li>
+<li><div class="stop bad">5</div><div class="sn">Health interface</div><div class="sd">true vs estimated SOH routing</div><div class="tags"><a class="tag c" href="#c2">C2</a></div></li>
+<li><div class="stop bad">6</div><div class="sn">EMS policy</div><div class="sd">σ = 0.5 + 0.1(1 − SOH)</div><div class="tags"><a class="tag c" href="#c5">C5</a><a class="tag m" href="#major">M8</a></div></li>
+<li><div class="stop bad">7</div><div class="sn">Plant + Wu reward</div><div class="sd">dual-motor BEV, UDDS</div><div class="tags"><a class="tag c" href="#c2">C2</a><a class="tag c" href="#c4">C4</a><a class="tag m" href="#major">M6 M7</a></div></li>
+</ol>
+<div class="legend"><span><span class="sw" style="background:var(--rose)"></span>Critical: a stated result is wrong</span><span><span class="sw" style="background:var(--amb)"></span>Major: a method weakness to disclose</span><span><span class="sw" style="background:var(--em)"></span>Verified or sound</span></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#critical">Critical errors</a><a href="#major">Method issues</a><a href="#strong">Strengths</a><a href="#papers">Base papers</a><a href="#tonight">Tonight's fixes</a><a href="#next">Project-II</a><a href="#viva">Examiner Q&amp;A</a><a href="#method">How this was checked</a>
+</nav>
+
+<main>
+<section class="band" id="critical">
+<div class="wrap">
+<h2>Critical errors: claims the repo's own data contradicts</h2>
+
+<article class="err" id="c1">
+<div>
+<span class="code">C1 · Task 1</span>
+<h3>"LSTM is robust on B0006" is false. Every model fails on the most degraded cell.</h3>
+<div class="claim"><b>Report §4.6, slides, handbook</b>B0006: LSTM MAE 0.056, R² 0.085; CNN-LSTM MAE 0.045, R² 0.577. "✅ ROBUST".</div>
+<div class="fact"><b>Raw prediction JSONs (and your own Figure 02)</b>B0006: LSTM MAE 0.116, R² −1.36; CNN-LSTM MAE 0.124, R² −1.92. Both <em>overestimate</em> SOH by +11 to +12 points, which is the unsafe direction for a BMS.</div>
+<p>The overall means in the report (LSTM 0.048, CNN-LSTM 0.049) are correct because they came from the CSV. Only the per-battery text was wrong. The tables labelled "Seed 42" are averages over seeds 42 and 123.</p>
+<p class="fixl">Fix: replace the per-battery tables with the table below and say "no model generalises to B0006". Figure 02 is already correct.</p>
+</div>
+<div class="panel">
+<div class="ph">MAE by held-out cell (two-seed mean)</div>
+<div class="pn">Dashed rose line = value the report claims for B0006. Axis 0 to 0.15.</div>
+<div id="maeChart"></div>
+<div class="key"><span><span class="sw b-r"></span>Ridge</span><span><span class="sw b-l"></span>LSTM</span><span><span class="sw b-c"></span>CNN-LSTM</span></div>
+</div>
+</article>
+
+<div class="tw">
+<table class="stack">
+<thead><tr><th>Held-out cell</th><th>Model</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">R²</th><th class="n">Bias (pred − true)</th></tr></thead>
+<tbody id="t1"></tbody>
+</table>
+</div>
+<p class="small">Recomputed from <code>bms_gtr/results/task1_bms_validation/raw_results/*.json</code>. The numbers match <code>metrics_by_battery.csv</code> exactly. CNN-LSTM on B0018 has one seed only.</p>
+
+<article class="err" id="c2">
+<div>
+<span class="code">C2 · Tasks 2 and 3</span>
+<h3>The "+1.87 % reward with SOH error" is a reward bug, not a vehicle effect.</h3>
+<div class="claim"><b>Report §5.8 and §6.5</b>Every error scenario earns +1.87 % reward. Reward, constraints and plant use the physical SOH.</div>
+<div class="fact"><b>Code and re-run</b>In estimated mode, <code>IntegratedPowertrain.step()</code> returns the <em>estimated</em> SOH. <code>rl_environment.py</code> then puts it into the Wu reward state and the constraint check. The estimate is held constant, so ΔSOH = 0 and the battery-aging term drops out of the reward. That is why every bias level gives the same +1.87 %.</div>
+<p>Before the fix, a −20 point estimate pushed the observed SOH below the 0.8 limit, and the episode ended on step 1 even though the real battery was at 100 %.</p>
+<p class="fixl">Fixed 8 Dec on branch <code>fix/true-soh-reward-constraints</code>. In <code>rl_environment.py</code> the estimate now reaches only the policy's observation, while the reward and both constraint checks read the true physical SOH. Task 3 was re-run with <code>run_task3_fixed.py</code> on UDDS, HWFET and WLTC 3b, with 6 scenarios each and all 18 episodes completed, the −20 pp stress case included. On UDDS the reward moves +0.004 % and energy −0.49 Wh of 1.422 kWh (118.6 Wh/km). The other cycles look the same. The four defense documents now carry a correction box with these numbers.</p>
+</div>
+<div class="panel">
+<div class="ph">Change versus true-SOH baseline, estimated-SOH run</div>
+<div class="pn">Repo's own runner, re-run with the fix on three cycles. Axis 0 to 3.5 %.</div>
+<div id="rwChart"></div>
+<div class="key"><span><span class="sw b-o"></span>Reward as reported (estimate inside reward)</span><span><span class="sw b-t"></span>Reward after the fix</span><span><span class="sw b-e"></span>Energy used (absolute change)</span></div>
+</div>
+</article>
+
+<div class="tw">
+<table>
+<thead><tr><th>Cycle</th><th class="n">Distance</th><th class="n">Energy, true SOH</th><th class="n">Wh/km</th><th class="n">Reward Δ as reported</th><th class="n">Reward Δ, true states</th><th class="n">Energy Δ</th></tr></thead>
+<tbody>
+<tr><td>UDDS</td><td class="n">11.99 km</td><td class="n">1.422 kWh</td><td class="n">118.6</td><td class="n">+1.869 %</td><td class="n">+0.004 %</td><td class="n">−0.035 %</td></tr>
+<tr><td>HWFET</td><td class="n">16.51 km</td><td class="n">2.319 kWh</td><td class="n">140.5</td><td class="n">+3.203 %</td><td class="n">+0.001 %</td><td class="n">−0.002 %</td></tr>
+<tr><td>WLTC 3b</td><td class="n">23.27 km</td><td class="n">3.334 kWh</td><td class="n">143.3</td><td class="n">+2.362 %</td><td class="n">+0.003 %</td><td class="n">−0.010 %</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small">The re-run reproduces the repo's UDDS rewards (1,272,724 vs 1,296,517; the repo has 1,272,733 vs 1,296,525).</p>
+
+<article class="err" id="c3">
+<div>
+<span class="code">C3 · Task 2</span>
+<h3>The BMS trace is in-sample, mislabelled, and has the wrong time axis.</h3>
+<div class="claim"><b>Report §5.4 and Task 3</b>The trace is "LSTM_SOH", source battery B0005, with 556 predictions at 20-hour intervals.</div>
+<div class="fact"><b><code>data/bms_soh_trace.npz</code> and the scripts that built it</b>
+The trace was made by the <em>hybrid</em> model in <code>best_model.pt</code>. That model was trained on a random 80/20 split of all 556 windows from all four cells, so the trace is mostly in-sample. The file stitches the four cells together, so true SOH jumps 0.71→0.96, 0.58→0.995 and 0.76→0.93. Consecutive windows are 1 cycle apart, not 20 hours.</div>
+</div>
+<div>
+<p>The powertrain calls <code>get_health_state()</code> without a time argument, so the adapter always returns sample 0. In practice, "LSTM_SOH" in Tasks 2 and 3 is the constant value 0.9533 for the whole run.</p>
+<p>The quoted "−4.7 point LSTM error" compares a NASA-cell prediction with the simulated pack's SOH of 1.0. Against its own label (0.995) the error is −4.2 points. Mid-sem slide 9 warned against exactly this comparison.</p>
+<p class="fixl">Fix tonight: rename it "hybrid-model SOH (in-sample, constant 0.953)". Project-II: one held-out cell per trace, 1 sample = 1 cycle, and pass time through.</p>
+</div>
+</article>
+
+<article class="err" id="c4">
+<div>
+<span class="code">C4 · Tasks 2 and 3</span>
+<h3>The vehicle in the report is not the vehicle that was simulated.</h3>
+<div class="claim"><b>Report and slides</b>1,800 kg, 50 kWh, LiFePO₄ battery.</div>
+<div class="fact"><b>Code that produced the numbers</b>1,635 kg (Wu's value), Cd 0.25, frontal area 2.16 m², and a 72 Ah × 255.5 V pack of about 18.4 kWh.</div>
+</div>
+<div>
+<p>The 1,800 kg / 50 kWh constants exist only as metadata in <code>run_task3_sensitivity_complete.py</code>. That script crashed with <code>TypeError: unexpected keyword 'driving_cycle'</code> (see <code>experiment_log.txt</code>). The reported numbers came from <code>run_task3_fixed.py</code>.</p>
+<p>The real plant gives a plausible 118.6 Wh/km on UDDS, which matches the mid-sem's roughly 1.4 kWh UDDS bar.</p>
+<p class="fixl">Fixed 8 Dec: the report, handbook, slides and viva guide now state 1,635 kg and about 18.4 kWh, cited to Wu et al. Table 1.</p>
+</div>
+</article>
+
+<article class="err" id="c5">
+<div>
+<span class="code">C5 · Task 3</span>
+<h3>"Torque split shifts by 0.1 × SOH error" is true by construction.</h3>
+<div class="claim"><b>Report §6.6 Finding 2</b>"EMS policy response confirmed: Δσ ≈ 0.1 × ΔSOH."</div>
+<div class="fact"><b>Policy</b>σ = 0.5 + 0.1·(1 − SOH). The sensitivity is the coefficient the authors chose.</div>
+</div>
+<div>
+<p>This is a valid <em>check that the interface routes the signal</em>. It is not a sensitivity result.</p>
+<p class="fixl">Fix: present it as a routing test. The real sensitivity question needs a trained policy (Project-II).</p>
+</div>
+</article>
+</div>
+</section>
+
+<section class="band alt" id="major">
+<div class="wrap">
+<h2>Method issues: say these yourselves before the examiner does</h2>
+<div class="cols">
+<ol class="list">
+<li><b>M1 Feature artifacts.</b> <code>electrochemical.py</code> has four problems:
+<ul>
+<li>It sorts a non-monotonic discharge trace by voltage, which pulls the post-cutoff voltage rebound into the curve.</li>
+<li>It extrapolates below each cell's cutoff voltage (2.7, 2.5, 2.2 and 2.5 V) down to the 2.5 V grid. The <code>valid</code> mask is computed but never used.</li>
+<li>dV/dQ reaches 43,700 V/Ah, where physical values are about 0.1–10.</li>
+<li>Ridge output is never clipped.</li>
+</ul>
+This is the real cause of Ridge predicting SOH = 14.9.</li>
+<li><b>M2 SOH label.</b> Each cell is normalised by its own first-cycle capacity. B0006 starts at 2.035 Ah; the others start near 1.86 Ah. Re-labelling B0006 against the training cells' mean C₀ cuts the LSTM bias from +11.3 to +4.7 points. More than half of the "B0006 failure" comes from the label.</li>
+<li><b>M3 Base-paper model dropped silently.</b> The hybrid CNN-TCN-LSTM-Attention model gives negative R² on all four cells under LOBO (<code>final_summary/final_results.txt</code>). The mid-sem reported hybrid RMSE 0.108 against Ridge 0.068. The final package leaves it out entirely.</li>
+<li><b>M4 Inner validation not purged.</b> The 80/20 inner split shuffles overlapping 20-cycle windows, so validation shares 19 cycles with training. The outer LOBO split is clean; I checked it.</li>
+</ol>
+<ol class="list" start="5">
+<li><b>M5 Too little evidence for "LSTM selected".</b> There are two seeds (one run missing) and four cells. CNN-LSTM beats LSTM on B0005 and B0007, and LSTM wins on B0018. The defensible wording: neither neural model generalises to the out-of-envelope cell, and the two are statistically indistinguishable elsewhere.</li>
+<li><b>M6 Degradation calibration.</b> SOH falls 2.87×10⁻⁴ per 12 km UDDS, which means 20 % fade after about 8,300 km. Real packs last over 150,000 km. This comes from Wu's model, but disclose it.</li>
+<li><b>M7 Identical final SOH proves little.</b> Over 23 minutes, with under 1 % change in torque split, an identical final SOH is expected anyway. Prove separation with a code-level test instead.</li>
+<li><b>M8 Scope drift.</b> The mid-sem had 6 cycles × 5 controller arms and a 101-action grid reference that saved 7–10 % energy. The final package has one cycle and a hand rule. DDPG-GRU-SA is implemented but was never trained.</li>
+<li><b>M9 Housekeeping.</b> Remove before submission: the date "September 2024", an author list with 2 of 4 members, "first ever" claims (write "to our knowledge"), <code>graphify-out/</code>, <code>.claude/</code>, and about 290 MB of raw data in git.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="band" id="strong">
+<div class="wrap ok">
+<h2>Where the project is genuinely strong: lead with this</h2>
+<div class="cols">
+<div><h3>Stricter evaluation than base paper B3</h3><p>Leave-one-battery-out exposes what B3's within-cell 5-fold split hides. The negative R² of the B3 architecture on unseen cells is a real finding.</p>
+<h3>Faithful to base paper B1</h3><p>Mass, drag, frontal area, SOC and SOH bounds, reward weights K1–K5 (1, 100, 1000, 1000, 0.001) and the training and test cycles all match Wu et al. UDDS energy is physically plausible.</p></div>
+<div><h3>A real gap, well framed</h3><p>B1 assumes perfect SOH. Separating true SOH from the controller's observation is the right abstraction, and the mid-sem stated the question carefully.</p>
+<h3>The corrected result is a finding</h3><p>With a 0.1-sensitivity rule, even 10–25 point SOH errors change energy by under 0.1 %. But if the reward or limits read the estimate, the error moves reward by 2–3 % and can falsely halt operation. That is a concrete interface-design lesson.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="papers">
+<div class="wrap">
+<h2>Against the base papers: same architecture, much harsher test</h2>
+<div class="tw">
+<table class="stack">
+<thead><tr><th>Item</th><th>Base paper</th><th>This project</th><th>What to say</th></tr></thead>
+<tbody>
+<tr><td>SOH protocol</td><td>B3 Rahman: "5-fold stratified cycle segmentation" (within-cell)</td><td>Leave one whole cell out</td><td>Ours tests unseen cells; adjacent cycles leak in B3's split</td></tr>
+<tr><td>SOH accuracy</td><td>B3: RMSE 0.021, R² 0.983 (Table 4)</td><td>Hybrid under LOBO: RMSE 0.08–0.13, R² &lt; 0 on all cells</td><td>The architecture does not reproduce on unseen cells</td></tr>
+<tr><td>Internal consistency</td><td>B3 gives RMSE 0.021, 0.007 and 0.0061 for NASA; "B0005–B0008" and "B0005–B0018"; "10,000 cycles" against about 170 per cell; EV-charging tables unrelated to SOH</td><td>One source of truth: the raw prediction JSONs</td><td>Say it respectfully and factually</td></tr>
+<tr><td>Attention claim</td><td>B3: attention highlights 3.55–3.75 V ICA region</td><td>Mid-sem: weights describe history positions only, no causal claim</td><td>Our reading is more careful; keep it</td></tr>
+<tr><td>EMS</td><td>B1 Wu: DDPG-GRU-SA 7.95 kWh vs DP 7.71 kWh, perfect SOH</td><td>Same plant and reward; rule policy; trained agent pending</td><td>Contribution is the imperfect-SOH question, not a better agent</td></tr>
+<tr><td>Vehicle</td><td>B1 Table 1: 1,635 kg, Cd 0.25, A 2.16 m²</td><td>Identical in code</td><td>Fix the report text (C4)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="tonight">
+<div class="wrap">
+<h2>Tonight's fixes, in order (about 3–4 hours)</h2>
+<ol class="plan" id="plan">
+<li><label><input type="checkbox" id="p1"><span>Replace the per-battery Task 1 table in report §4.6, the slides and the handbook with the corrected table (C1). Change "LSTM robust" to "no model generalises to B0006; all overestimate SOH by 11–13 points".</span></label></li>
+<li><label><input type="checkbox" id="p2"><span><b>Done 8 Dec:</b> applied the reward and constraint fix (in <code>rl_environment.py</code>), re-ran Task 3 on UDDS, HWFET and WLTC, and put kWh and Δ% into all four documents (C2). Still to do: make the slides themselves match. Slide 11 is rewritten in <code>DEFENSE_PRESENTATION.md</code>.</span></label></li>
+<li><label><input type="checkbox" id="p3"><span>Rename "LSTM_SOH" to "hybrid-model SOH (in-sample, constant 0.953)" everywhere (C3). <b>Done in the documents</b> as BMS_EST_SOH; check the slides too.</span></label></li>
+<li><label><input type="checkbox" id="p4"><span><b>Done 8 Dec:</b> corrected the vehicle facts to 1,635 kg and 72 Ah × 255.5 V ≈ 18.4 kWh, cited to Wu et al. Table 1 (C4).</span></label></li>
+<li><label><input type="checkbox" id="p5"><span>Add a slide titled "B3 under strict evaluation": 0.021 RMSE with B3's split, against 0.08–0.13 RMSE and negative R² with ours (M3).</span></label></li>
+<li><label><input type="checkbox" id="p6"><span>Add a slide titled "Limitations and corrections since draft" covering M1, M2, M4, M6 and M8. Examiners reward self-correction.</span></label></li>
+</ol>
+<p class="small" style="margin-top:10px">Ticks are saved in this browser only.</p>
+</div>
+</section>
+
+<section class="band alt" id="next">
+<div class="wrap">
+<h2>Project-II: make the error propagation non-trivial</h2>
+<div class="cols">
+<div>
+<h3>BMS</h3><p>Fix the features: truncate at the current cutoff, use a common voltage window (3.4–4.0 V), compute dV/dQ on a capacity grid, and clip outputs. Use rated capacity (2.0 Ah) for the SOH label. Add a persistence baseline and a purged inner split. Run at least 5 seeds with confidence intervals, and add cells (NASA B0025–B0056, CALCE, Oxford).</p>
+<h3>Interface</h3><p>Map 1 sample to 1 cycle, use one held-out cell per trace, model cell-to-pack, and pass time through. Test delay, dropout, random and <em>positive</em> bias. Positive bias is the safety-critical direction your B0006 result points to.</p>
+</div>
+<div>
+<h3>EMS</h3><p>Train DDPG-GRU-SA under the predeclared protocol and compare it with DP and the 101-action grid, as in B1 Table 3. Then measure whether the learned policy is more SOH-sensitive than the 0.1 rule.</p>
+<h3>Physics</h3><p>Calibrate battery and motor aging to a realistic end-of-life mileage. Run multi-day or repeated-cycle episodes so aging differences between scenarios become measurable.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band qa" id="viva">
+<div class="wrap">
+<h2>Likely examiner questions, with honest answers</h2>
+<details open><summary>"Your table says LSTM R² 0.085 on B0006, but your Figure 02 shows −1.4."</summary><p>The table was a drafting error. Figure 02 and the raw results are correct, and the table has been corrected. Fix it before they ask.</p></details>
+<details><summary>"Why is the base-paper model so much worse than the paper reports?"</summary><p>We test on an unseen cell; B3 uses a within-cell 5-fold split where neighbouring cycles leak. Our feature pipeline also had artifacts (M1), which we now disclose.</p></details>
+<details><summary>"Why does a wrong SOH give a higher reward?"</summary><p>It doesn't once the reward is computed on physical states. The estimate leaked into the reward; with the fix, the change is about +0.004 % and energy differs by about 0.5 Wh.</p></details>
+<details><summary>"What is your trace's error on unseen data?"</summary><p>The trace is in-sample. Use the LOBO table instead: about 2–3 points on cells inside the training envelope, and about +11 to +12 points of bias on B0006.</p></details>
+<details><summary>"Why didn't you train the DDPG agent?"</summary><p>It is outside Project-I scope. The architecture, replay buffer and feasibility tests exist, and training is the first Project-II milestone.</p></details>
+<details><summary>"Does the torque split actually protect the battery?"</summary><p>Barely, in this plant. Shifting torque between motors changes battery power only through motor efficiency, which is why energy moves by hundredths of a percent. A learned policy and a current-limit or thermal coupling would be needed to show protection.</p></details>
+</div>
+</section>
+
+<section class="band alt" id="method">
+<div class="wrap">
+<h2>How this was checked</h2>
+<p>I read every folder of <code>SMOKESCRE3N/btp1</code> at commit <code>8dcb484</code>, the mid-sem deck <code>Group_19_EE-2</code>, and base papers B1 (Wu et al., J. Power Sources 623, 2024) and B3 (Rahman et al., Sci. Rep. 16:9871, 2026). Task 1 metrics were recomputed from the 23 raw prediction files. The processed NASA files and the BMS trace were inspected directly. Task 3 was re-run with the team's own environment on three cycles; a minimal two-class stand-in replaced the uninstalled <code>gymnasium</code> package. Scripts are in <code>review/scripts/</code>.</p>
+<button class="cp" type="button" id="cpb">Copy commands</button>
+<pre id="cmds">cd ems_yash/hev-rl-project
+# fixed environment, repo runner (branch fix/true-soh-reward-constraints)
+PYTHONPATH=../../review/scripts/shim python run_task3_fixed.py
+# independent check: recompute the Wu reward from true states
+PYTHONPATH=../../review/scripts/shim python ../../review/scripts/replicate_task3.py "$(pwd -W)" UDDS,HWFET,WLTC_Class3b
+python ../../review/scripts/recompute_task1.py ../../bms_gtr/results/task1_bms_validation/raw_results</pre>
+</div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap small">Review of B.Tech Project-I, "AI-Enabled BMS–EMS Interface", NSUT. Prepared on 8 December 2026 for the defense.</div></footer>
+
+<script>
+{
+const T1=[
+["B0005","Ridge",0.0235,0.0431,0.79,"−0.004"],["B0005","LSTM",0.0315,0.0414,0.81,"+0.004"],["B0005","CNN-LSTM",0.0220,0.0267,0.92,"−0.011"],
+["B0006","Ridge",1.419,3.472,-1092,"+1.40"],["B0006","LSTM",0.1161,0.1611,-1.36,"+0.112"],["B0006","CNN-LSTM",0.1241,0.1795,-1.92,"+0.122"],
+["B0007","Ridge",0.0133,0.0154,0.96,"+0.008"],["B0007","LSTM",0.0252,0.0310,0.84,"+0.013"],["B0007","CNN-LSTM",0.0146,0.0206,0.93,"−0.011"],
+["B0018","Ridge",0.0748,0.1316,-2.90,"−0.041"],["B0018","LSTM",0.0200,0.0291,0.81,"−0.002"],["B0018","CNN-LSTM",0.0214,0.0448,0.55,"−0.016"]];
+const f=(x,d)=>{const s=Math.abs(x)>=100?Math.round(Math.abs(x)).toLocaleString('en'):Math.abs(x).toFixed(d);return(x<0?"−":"")+s};
+document.getElementById('t1').innerHTML=T1.map(r=>`<tr${r[0]==="B0006"?' class="hot"':''}><td>${r[0]}</td><td>${r[1]}</td><td class="n">${f(r[2],3)}</td><td class="n">${f(r[3],3)}</td><td class="n">${f(r[4],2)}</td><td class="n">${r[5]}</td></tr>`).join('');
+const MAX=0.15,cls={"Ridge":"b-r","LSTM":"b-l","CNN-LSTM":"b-c"},claimed={"B0006|LSTM":0.056,"B0006|CNN-LSTM":0.045};
+const cells=["B0005","B0006","B0007","B0018"];
+document.getElementById('maeChart').innerHTML=cells.map(c=>`<div class="grp"><div class="gl">${c}${c==="B0006"?" (most degraded)":""}</div>`+T1.filter(r=>r[0]===c).map(r=>{const w=Math.min(r[2]/MAX,1)*100,k=c+"|"+r[1],g=claimed[k];return `<div class="row"><span>${r[1]}</span><span class="track"><span class="bar ${cls[r[1]]}" style="width:${w}%"></span>${g?`<span class="ghost" style="left:${g/MAX*100}%" title="Report claims ${g}"></span>`:''}</span><span class="v${r[2]>MAX?' off':''}">${r[2]>MAX?f(r[2],2)+" ›":f(r[2],3)}</span></div>`}).join('')+`</div>`).join('');
+const RW=[["UDDS",1.869,0.00394,0.0346],["HWFET",3.203,0.00142,0.0020],["WLTC 3b",2.362,0.00310,0.0099]],RM=3.5;
+document.getElementById('rwChart').innerHTML=RW.map(r=>`<div class="grp"><div class="gl">${r[0]}</div>`+[["Reported","b-o",r[1],"+"],["True states","b-t",r[2],"+"],["Energy","b-e",r[3],"−"]].map(b=>`<div class="row"><span>${b[0]}</span><span class="track"><span class="bar ${b[1]}" style="width:${Math.max(b[2]/RM*100,0.6)}%"></span></span><span class="v">${b[3]}${b[2].toFixed(3)} %</span></div>`).join('')+`</div>`).join('');
+const KEY='btp-review-plan';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+document.querySelectorAll('#plan input').forEach(i=>{i.checked=!!saved[i.id];i.addEventListener('change',()=>{saved[i.id]=i.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}})});
+const btn=document.getElementById('cpb');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);btn.textContent='Copied'}catch(e){btn.textContent='Select the text to copy'}setTimeout(()=>btn.textContent='Copy commands',1800)});
+}
+</script>
+</body>
+</html>

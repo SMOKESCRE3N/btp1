@@ -1,3 +1,5 @@
+> **SUPERSEDED (8 Dec 2026):** the reward figures in this file (e.g. +1.87 %, 1,296,525) came from a bug: the estimated SOH leaked into the reward and constraint checks. See `results/task3_soh_error_sensitivity/TASK3_ALL_CYCLES_RESULTS.csv`, `TASK3_COMPARISON_VS_TRUE.csv` and the correction box in `results/final_defense_package/report/CORE_TECHNICAL_REPORT.md`. Corrected: reward change <= +0.01 %, energy change <= 1.1 Wh for 5-10 pp SOH error.
+
 # TASK 2: BMS-EMS INTEGRATION - PRESENTATION CONTENT
 
 **6-Slide Presentation for B.Tech Project Defense**

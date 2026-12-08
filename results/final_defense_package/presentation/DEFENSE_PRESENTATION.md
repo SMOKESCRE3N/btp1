@@ -5,6 +5,22 @@
 
 ---
 
+> **CORRECTION, 8 Dec 2026: replaces every Task 2 / Task 3 reward and energy figure in the original text.**
+>
+> The earlier "+1.87 % reward" was caused by a bug. In BMS_ESTIMATED mode the *estimated* SOH was fed into the Wu et al. reward and the safety-constraint checks as well as into the policy, so the reward measured the estimate rather than the vehicle. The environment now gives the estimate **only to the policy's observation**; the plant, the reward and the constraints use the **true physical SOH** (`ems_yash/hev-rl-project/src/environment/rl_environment.py`). Task 3 was then re-run on three cycles (`run_task3_fixed.py` → `results/task3_soh_error_sensitivity/`).
+>
+> | Cycle | Distance | Energy, TRUE_SOH | BMS_EST_SOH (−4.7 pp) | BMS − 5 pp (−9.7 pp) | BMS − 20 pp (−24.7 pp, stress) |
+> |---|---|---|---|---|---|
+> | UDDS | 11.99 km | 1.4221 kWh (118.6 Wh/km) | reward +0.004 %, energy −0.49 Wh | reward +0.008 %, energy −1.06 Wh | reward +0.021 %, energy −2.67 Wh |
+> | HWFET | 16.51 km | 2.3188 kWh (140.5 Wh/km) | reward +0.001 %, energy −0.05 Wh | reward +0.003 %, energy −0.14 Wh | reward +0.007 %, energy −0.32 Wh |
+> | WLTC Class 3b | 23.27 km | 3.3344 kWh (143.3 Wh/km) | reward +0.003 %, energy −0.33 Wh | reward +0.007 %, energy −0.78 Wh | reward +0.018 %, energy −2.33 Wh |
+>
+> **What this means:** on a 12–23 km cycle a 5–25 pp SOH error changes reward by less than 0.03 % and energy by less than 3 Wh (under 0.2 %). The policy still shifts the torque split as designed (Δσ ≈ 0.1 × ΔSOH), but the energy effect of that shift is negligible. There is **no +1.87 % benefit**. All 18 episodes completed with no constraint violation, including the −20 pp stress case, which previously ended at step 1 because the constraint check read the biased estimate. The final physical SOH is the same in every scenario of a cycle (difference < 2 × 10⁻⁷).
+>
+> **Other corrections:** the simulated vehicle is 1,635 kg (Cd 0.25, A 2.16 m², f 0.016) with a 72 Ah × 255.5 V ≈ 18.4 kWh pack, not 1,800 kg / 50 kWh. The SOH trace comes from the hybrid CNN-TCN-LSTM-Attention model applied to all four NASA cells, so the scenario formerly called LSTM_SOH is now BMS_EST_SOH. The TRUE_SOH reward re-runs to 1,272,724 (the original run gave 1,272,733; the 9-point difference comes from library versions, not the fix).
+
+---
+
 ## SLIDE 1: TITLE SLIDE
 
 ### Visual Content
@@ -196,13 +212,13 @@ MATCHED EXPERIMENT: TRUE vs BMS_ESTIMATED
 Initial Conditions (Identical):
 • SOC: 60% | Physical SOH: 100%
 • Cycle: UDDS (1,369 seconds)
-• Vehicle: 1,800 kg, 50 kWh battery
+• Vehicle: 1,635 kg, ~18.4 kWh pack (72 Ah × 255.5 V)
 
 RESULTS
 
 Metric              | TRUE_PHYSICAL | BMS_ESTIMATED | Difference
 --------------------|---------------|---------------|------------
-Episode Reward      | 1,272,733     | 1,296,525     | +23,793 (+1.9%)
+Episode Reward      | 1,272,724     | 1,272,774     | +50 (+0.004%)
 Final SOC           | 0.5227        | 0.5227        | +0.00003
 Final Physical SOH  | 0.999713      | 0.999713      | 0.000000 ✅
 Final EMS SOH       | 0.999713      | 0.953307      | -0.046 ✅
@@ -216,7 +232,7 @@ KEY FINDINGS:
 ```
 
 ### Speaker Notes
-We ran a matched experiment comparing TRUE_PHYSICAL mode where EMS sees true SOH versus BMS_ESTIMATED mode where EMS sees AI predictions. Both started at 60% SOC, 100% physical SOH, and ran the same UDDS urban driving cycle. Results show identical final physical SOH of 0.9997, confirming no data leakage. But the EMS-visible SOH differed: 0.9997 versus 0.9533, confirming separation is working. The policy responded by shifting 0.47% more load to Motor 1 when it perceived a degraded battery. Interestingly, this conservative behavior slightly improved short-term efficiency by 1.9%, though this is likely an artifact of the short 23-minute episode.
+We ran a matched experiment comparing TRUE_PHYSICAL mode where EMS sees true SOH versus BMS_ESTIMATED mode where EMS sees AI predictions. Both started at 60% SOC, 100% physical SOH, and ran the same UDDS urban driving cycle. Results show identical final physical SOH of 0.9997, confirming no data leakage. But the EMS-visible SOH differed: 0.9997 versus 0.9533, confirming separation is working. The policy responded by shifting 0.47% more load to Motor 1 when it perceived a degraded battery. Once the reward is computed on the true battery state, the energy effect of that shift is negligible: about half a watt-hour, or 0.03 percent, on UDDS.
 
 ---
 
@@ -228,12 +244,12 @@ FIVE CONTROLLED SCENARIOS
 
 All scenarios: Identical initial conditions
 • SOC: 60% | Physical SOH: 100% (always)
-• Cycle: UDDS | Vehicle: 1,800 kg | Timestep: 1 sec
+• Cycles: UDDS, HWFET, WLTC 3b | Vehicle: 1,635 kg | Timestep: 1 sec
 
 Scenario          | EMS Receives     | Initial EMS SOH | Total Error
 ------------------|------------------|-----------------|-------------
 TRUE_SOH          | Physical SOH     | 1.0000          | 0.0% (baseline)
-LSTM_SOH          | BMS predictions  | 0.9533          | -4.67%
+BMS_EST_SOH          | BMS predictions  | 0.9533          | -4.67%
 BIAS_1PP          | BMS - 1%         | 0.9433          | -5.67%
 BIAS_3PP          | BMS - 3%         | 0.9233          | -7.67%
 BIAS_5PP          | BMS - 5%         | 0.9033          | -9.67%
@@ -248,7 +264,7 @@ DISTINCTION:
 ```
 
 ### Speaker Notes
-Task 3 designed five controlled scenarios to quantify sensitivity to SOH errors. All scenarios use identical initial conditions: 60% SOC, 100% physical SOH, same cycle, same vehicle. The only difference is what SOH the EMS controller receives. TRUE_SOH is the baseline with perfect information. LSTM_SOH uses actual BMS predictions with 4.67% natural error. BIAS scenarios inject additional conservative bias of 1%, 3%, or 5% to study larger errors. Critically, the physical battery always uses true SOH in all scenarios. We used a deterministic policy isolating the SOH effect without reinforcement learning training variance.
+Task 3 designed five controlled scenarios to quantify sensitivity to SOH errors. All scenarios use identical initial conditions: 60% SOC, 100% physical SOH, same cycle, same vehicle. The only difference is what SOH the EMS controller receives. TRUE_SOH is the baseline with perfect information. BMS_EST_SOH uses actual BMS predictions with 4.67% natural error. BIAS scenarios inject additional conservative bias of 1%, 3%, or 5% to study larger errors. Critically, the physical battery always uses true SOH in all scenarios. We used a deterministic policy isolating the SOH effect without reinforcement learning training variance.
 
 ---
 
@@ -261,7 +277,7 @@ FINDING 1: PHYSICAL SOH INDEPENDENCE VERIFIED ✅
 Final Physical SOH (All Scenarios):
 
 TRUE_SOH:    0.999713
-LSTM_SOH:    0.999713
+BMS_EST_SOH:    0.999713
 BIAS_1PP:    0.999713
 BIAS_3PP:    0.999713
 BIAS_5PP:    0.999713
@@ -297,7 +313,7 @@ Mean Torque Split Ratio (sigma_tor):
 Scenario   | SOH Error | Mean Sigma | Change from Baseline
 -----------|-----------|------------|---------------------
 TRUE_SOH   | 0.000     | 0.500016   | (baseline)
-LSTM_SOH   | -0.047    | 0.504669   | +0.465%
+BMS_EST_SOH   | -0.047    | 0.504669   | +0.465%
 BIAS_1PP   | -0.057    | 0.505669   | +0.565%
 BIAS_3PP   | -0.077    | 0.507669   | +0.765%
 BIAS_5PP   | -0.097    | 0.509669   | +0.965%
@@ -323,37 +339,32 @@ Our second major finding: SOH errors measurably affect EMS decisions. As SOH err
 
 ### Visual Content
 ```
-FINDING 3: SHORT-TERM ENERGY IMPACT +1.87%
+FINDING 3: ENERGY IMPACT IS NEGLIGIBLE
+(corrected 8 Dec 2026: reward and constraints now use TRUE SOH)
 
-Episode Reward:
+UDDS (11.99 km, TRUE_SOH energy 1.4221 kWh):
 
-Scenario   | Reward      | Change from Baseline | Percentage
------------|-------------|----------------------|-----------
-TRUE_SOH   | 1,272,733   | (baseline)           | 0.00%
-LSTM_SOH   | 1,296,525   | +23,793              | +1.87%
-BIAS_1PP   | 1,296,538   | +23,805              | +1.87%
-BIAS_3PP   | 1,296,563   | +23,831              | +1.87%
-BIAS_5PP   | 1,296,588   | +23,855              | +1.87%
+Scenario      | Reward      | ΔReward | ΔEnergy
+--------------|-------------|---------|-----------------
+TRUE_SOH      | 1,272,724   | —       | —
+BMS_EST_SOH   | 1,272,774   | +0.004% | −0.49 Wh (−0.03%)
+BIAS_1PP      | 1,272,786   | +0.005% | −0.61 Wh (−0.04%)
+BIAS_3PP      | 1,272,809   | +0.007% | −0.83 Wh (−0.06%)
+BIAS_5PP      | 1,272,831   | +0.008% | −1.06 Wh (−0.07%)
+BIAS_20PP     | 1,272,993   | +0.021% | −2.67 Wh (−0.19%)
 
-INTERPRETATION:
-Conservative SOH underestimation (5-10%) produced 
-HIGHER reward in 23-minute UDDS cycle.
+HWFET and WLTC Class 3b: same picture
+(reward ≤ +0.02 %, energy ≤ 2.4 Wh)
 
-HYPOTHESES:
-1. Shifted torque splits land in more efficient 
-   motor operating regions
-2. Reduced battery utilization lowers losses
-3. Short episode duration (23 min) insufficient 
-   to show cumulative suboptimality
-4. Policy sensitivity (0.1) intentionally conservative
+All 18 episodes complete, 0 constraint violations.
 
-CAVEAT: This is likely a short-term artifact.
-Longer episodes (1000+ km) needed to assess 
-true long-term impact.
+WHY THE OLD +1.87 % WAS WRONG:
+The estimated SOH was also fed into the reward and
+the constraint checks. Now it only reaches the policy.
 ```
 
 ### Speaker Notes
-Our third finding: all error scenarios achieved 1.87% higher reward than the baseline. This does NOT mean errors improve performance. Rather, it indicates the policy is robust to small SOH errors in short episodes. We have four hypotheses: the shifted torque splits may land in more efficient motor regions, reduced battery utilization lowers resistive losses, the 23-minute episode is too short to show cumulative suboptimality, or the conservative policy sensitivity of 0.1 aligns with protective behavior. The key caveat is that this is likely a short-term artifact. Longer multi-cycle episodes of 1000+ kilometers are needed to assess true long-term energy impact and battery lifetime effects.
+Our third finding is that the energy impact of the SOH error is negligible. When we first ran this we reported a 1.87 percent higher reward with the estimated SOH, but that came from a bug: the estimated SOH was also used inside the reward and the constraint checks. We fixed the environment so the estimate only reaches the policy, and the reward is always computed on the true battery state. With that fix, a five-to-ten point underestimate changes the reward by less than one hundredth of a percent and saves about one watt-hour on UDDS. HWFET and WLTC give the same result, and even a twenty-point bias completes the cycle with no violations. So the policy does react to the estimate, but on a 12 to 23 kilometre cycle that reaction does not change energy use in any meaningful way.
 
 ---
 
@@ -376,8 +387,8 @@ ANSWER:
 ✅ Conservative underestimation produces protective behavior
    (More load on motors, less on battery)
 
-✅ Short-term energy impact is small but measurable
-   (+1.87% in 23-minute cycle, long-term uncertain)
+✅ Energy impact of the SOH error is negligible
+   (reward ≤ +0.01 %, energy ≤ 1.1 Wh on UDDS / HWFET / WLTC)
 
 QUANTITATIVE RESULTS
 
@@ -389,7 +400,7 @@ Task 3: 5/5 scenarios successful, 0 violations
 ```
 
 ### Speaker Notes
-We can now answer our research question. SOH estimation errors do affect EMS torque allocation decisions with sensitivity of about 0.1 times the error magnitude. However, errors do not corrupt physical battery dynamics—we verified independence to within one millionth across all scenarios. Conservative underestimation produces protective behavior by shifting load away from the battery. Short-term energy impact is small but measurable at plus 1.87%, though long-term effects remain uncertain. Our quantitative results: Task 1 LSTM achieved 4.8% error, Task 2 passed all 13 validation tests, and Task 3 successfully completed all five scenarios with zero constraint violations.
+We can now answer our research question. SOH estimation errors do affect EMS torque allocation decisions with sensitivity of about 0.1 times the error magnitude. However, errors do not corrupt physical battery dynamics—we verified independence to within one millionth across all scenarios. Conservative underestimation produces protective behavior by shifting load away from the battery. Once the reward is computed on the true battery state, the energy impact is negligible: under 0.01 percent in reward and about half a watt-hour on UDDS, with the same picture on HWFET and WLTC. Our quantitative results: Task 1 LSTM achieved 4.8% error, Task 2 passed all 13 validation tests, and Task 3 successfully completed all five scenarios with zero constraint violations.
 
 ---
 
@@ -450,7 +461,7 @@ TASK 2 (Integration)
 
 TASK 3 (Sensitivity)
 ❌ Short episode insufficient for cumulative effects
-❌ Single driving cycle (UDDS urban only)
+⚠️ Three short cycles only (UDDS, HWFET, WLTC 3b; 12–23 km)
 ❌ Conservative policy sensitivity (0.1 for feasibility)
 ❌ Positive bias not tested (only underestimation)
 → Limited operating point diversity
@@ -462,7 +473,7 @@ ALL TASKS
 ```
 
 ### Speaker Notes
-We acknowledge several important limitations. Task 1 completed only 38% of planned experiments due to time constraints, limiting statistical confidence. Task 2 used a deterministic policy because the trained DDPG checkpoint was unavailable, and episodes were only 23 minutes long—insufficient to study long-term battery lifetime effects. Task 3 tested only a single urban driving cycle and conservative underestimation, not aggressive driving or optimistic errors. Across all tasks, this is simulation-only work with no real vehicle validation. The NASA cell-level SOH doesn't directly map to production multi-cell packs. We present these limitations honestly because they define the scope of what we actually accomplished versus what future work is needed.
+We acknowledge several important limitations. Task 1 completed only 38% of planned experiments due to time constraints, limiting statistical confidence. Task 2 used a deterministic policy because the trained DDPG checkpoint was unavailable, and episodes were only 23 minutes long—insufficient to study long-term battery lifetime effects. Task 3 tested only three short driving cycles and conservative underestimation, not aggressive driving or optimistic errors. Across all tasks, this is simulation-only work with no real vehicle validation. The NASA cell-level SOH doesn't directly map to production multi-cell packs. We present these limitations honestly because they define the scope of what we actually accomplished versus what future work is needed.
 
 ---
 
@@ -520,7 +531,7 @@ MAIN TAKEAWAYS FOR DEFENSE
 3. PERFORMANCE QUANTIFIED
    BMS: LSTM 4.8% error, robust across 57-100% SOH
    Integration: 13/13 tests passed, zero data leakage
-   Sensitivity: Torque split ~0.1 × error, +1.87% energy impact
+   Sensitivity: Torque split ~0.1 × error, negligible energy impact (≤ 0.01 %)
    
 4. LIMITATIONS ACKNOWLEDGED
    Short episodes, deterministic policy, simulation-only
@@ -603,14 +614,14 @@ KEY NUMBERS TO REMEMBER:
 • Scenarios: 5/5 successful, 0 violations (Task 3)
 • Physical SOH difference: < 0.000001 (all scenarios)
 • Torque sensitivity: ~0.1 × SOH_error
-• Energy impact: +1.87% (short-term artifact)
+• Energy impact: ≤ 0.01 % reward, ≤ 1.1 Wh (negligible)
 
 Contact: Gitank Rana | Yash
 Institution: NSUT
 ```
 
 ### Speaker Notes
-Thank you for your attention. I'm now happy to take questions. We're prepared to discuss cross-battery generalization challenges, our interface design choices, the physical independence verification, how the policy responds to SOH errors, short versus long-term impacts, our limitations and future work, experimental methodology, and practical deployment considerations. Key numbers to remember: 4.8% BMS error, 13 out of 13 validation tests passed, 5 out of 5 scenarios successful with zero violations, physical SOH difference less than one millionth, torque sensitivity of 0.1 times the error, and 1.87% short-term energy impact. Thank you.
+Thank you for your attention. I'm now happy to take questions. We're prepared to discuss cross-battery generalization challenges, our interface design choices, the physical independence verification, how the policy responds to SOH errors, short versus long-term impacts, our limitations and future work, experimental methodology, and practical deployment considerations. Key numbers to remember: 4.8% BMS error, 13 out of 13 validation tests passed, 5 out of 5 scenarios successful with zero violations, physical SOH difference less than one millionth, torque sensitivity of 0.1 times the error, and a negligible energy impact of under 0.01 percent. Thank you.
 
 ---
 
@@ -741,16 +752,15 @@ Torque Split Changes:
 
 Linear Fit: Δσ = 0.0998 × ΔSOH (R² = 1.000)
 
-Energy Impact:
+Energy Impact (UDDS, reward on TRUE SOH, corrected 8 Dec 2026):
 
-Scenario | ΔReward | ΔEnergy (Wh) | Interpretation
----------|---------|--------------|---------------
-LSTM     | +23,793 | -TBD         | Conservative beneficial*
-BIAS_1PP | +23,805 | -TBD         | Conservative beneficial*
-BIAS_3PP | +23,831 | -TBD         | Conservative beneficial*
-BIAS_5PP | +23,855 | -TBD         | Conservative beneficial*
-
-*Short-term artifact (23-minute episode)
+Scenario    | ΔReward | ΔEnergy (Wh) | Interpretation
+------------|---------|--------------|---------------
+BMS_EST     | +50     | −0.49        | Negligible
+BIAS_1PP    | +62     | −0.61        | Negligible
+BIAS_3PP    | +85     | −0.83        | Negligible
+BIAS_5PP    | +107    | −1.06        | Negligible
+BIAS_20PP   | +269    | −2.67        | Negligible (stress)
 
 Violations: 0/6845 timesteps (100% feasible)
 ```

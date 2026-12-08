@@ -1,21 +1,308 @@
 ======================================================================
-TASK 3: SOH ERROR SENSITIVITY ANALYSIS
+TASK 3: SOH ESTIMATION ERROR SENSITIVITY ANALYSIS
+Reward and constraints evaluated on TRUE physical SOH
 ======================================================================
+Date: 2026-12-08 23:05:17
 
-Scenarios:
-  - TRUE_SOH
-  - LSTM_SOH
-  - NEGATIVE_BIAS_1PP
-  - NEGATIVE_BIAS_3PP
-  - NEGATIVE_BIAS_5PP
+BMS Trace: 556 samples
+Initial BMS SOH: 0.953307
 
-Loaded UDDS: 1370 timesteps, 1369.0 seconds
-Loaded BMS trace: 556 samples
+Policy: HealthAwareDeterministicPolicy(base=0.50, sensitivity=0.10)
 
-Traceback (most recent call last):
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_experiment.py", line 316, in <module>
-    main()
-    ~~~~^^
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_experiment.py", line 253, in main
-    policy = HealthAwareDeterministicPolicy(base_sigma=0.5, sensitivity=0.1)
-TypeError: HealthAwareDeterministicPolicy.__init__() got an unexpected keyword argument 'base_sigma'
+
+#### UDDS: 1370 timesteps, 1369.0 s
+
+======================================================================
+SCENARIO: TRUE_SOH | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    184990.45 | EMS SOH: 0.999958 | True SOH: 0.999958
+  Step  400 | Reward:    362803.76 | EMS SOH: 0.999891 | True SOH: 0.999891
+  Step  600 | Reward:    549474.45 | EMS SOH: 0.999848 | True SOH: 0.999848
+  Step  800 | Reward:    736758.80 | EMS SOH: 0.999807 | True SOH: 0.999807
+  Step 1000 | Reward:    920615.92 | EMS SOH: 0.999769 | True SOH: 0.999769
+  Step 1200 | Reward:   1112383.57 | EMS SOH: 0.999739 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272724.10
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.999713
+SOH Error: -0.000000
+Mean Sigma: 0.5000
+
+======================================================================
+SCENARIO: BMS_EST_SOH | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    184994.75 | EMS SOH: 0.953307 | True SOH: 0.999958
+  Step  400 | Reward:    362809.28 | EMS SOH: 0.953307 | True SOH: 0.999891
+  Step  600 | Reward:    549492.59 | EMS SOH: 0.953307 | True SOH: 0.999848
+  Step  800 | Reward:    736789.17 | EMS SOH: 0.953307 | True SOH: 0.999807
+  Step 1000 | Reward:    920648.97 | EMS SOH: 0.953307 | True SOH: 0.999769
+  Step 1200 | Reward:   1112425.64 | EMS SOH: 0.953307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272774.26
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.953307
+SOH Error: -0.046406
+Mean Sigma: 0.5047
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_1PP | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    184996.15 | EMS SOH: 0.943307 | True SOH: 0.999958
+  Step  400 | Reward:    362811.05 | EMS SOH: 0.943307 | True SOH: 0.999891
+  Step  600 | Reward:    549497.14 | EMS SOH: 0.943307 | True SOH: 0.999848
+  Step  800 | Reward:    736796.26 | EMS SOH: 0.943307 | True SOH: 0.999807
+  Step 1000 | Reward:    920656.69 | EMS SOH: 0.943307 | True SOH: 0.999769
+  Step 1200 | Reward:   1112435.33 | EMS SOH: 0.943307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272785.73
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.943307
+SOH Error: -0.056406
+Mean Sigma: 0.5057
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_3PP | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    184999.01 | EMS SOH: 0.923307 | True SOH: 0.999958
+  Step  400 | Reward:    362814.90 | EMS SOH: 0.923307 | True SOH: 0.999891
+  Step  600 | Reward:    549506.56 | EMS SOH: 0.923307 | True SOH: 0.999848
+  Step  800 | Reward:    736810.79 | EMS SOH: 0.923307 | True SOH: 0.999807
+  Step 1000 | Reward:    920672.59 | EMS SOH: 0.923307 | True SOH: 0.999769
+  Step 1200 | Reward:   1112454.83 | EMS SOH: 0.923307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272808.84
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.923307
+SOH Error: -0.076406
+Mean Sigma: 0.5077
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_5PP | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    185001.85 | EMS SOH: 0.903307 | True SOH: 0.999958
+  Step  400 | Reward:    362818.48 | EMS SOH: 0.903307 | True SOH: 0.999891
+  Step  600 | Reward:    549515.46 | EMS SOH: 0.903307 | True SOH: 0.999848
+  Step  800 | Reward:    736824.85 | EMS SOH: 0.903307 | True SOH: 0.999807
+  Step 1000 | Reward:    920687.85 | EMS SOH: 0.903307 | True SOH: 0.999769
+  Step 1200 | Reward:   1112473.55 | EMS SOH: 0.903307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272831.13
+Final SOC: 0.5228, True SOH: 0.999713, EMS SOH: 0.903307
+SOH Error: -0.096406
+Mean Sigma: 0.5097
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_20PP | CYCLE: UDDS
+======================================================================
+  Step  200 | Reward:    185025.41 | EMS SOH: 0.753307 | True SOH: 0.999958
+  Step  400 | Reward:    362845.25 | EMS SOH: 0.753307 | True SOH: 0.999891
+  Step  600 | Reward:    549578.08 | EMS SOH: 0.753307 | True SOH: 0.999848
+  Step  800 | Reward:    736926.68 | EMS SOH: 0.753307 | True SOH: 0.999807
+  Step 1000 | Reward:    920796.67 | EMS SOH: 0.753307 | True SOH: 0.999769
+  Step 1200 | Reward:   1112608.31 | EMS SOH: 0.753307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272993.30
+Final SOC: 0.5228, True SOH: 0.999713, EMS SOH: 0.753307
+SOH Error: -0.246406
+Mean Sigma: 0.5247
+
+#### HWFET: 766 timesteps, 765.0 s
+
+======================================================================
+SCENARIO: TRUE_SOH | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166751.39 | EMS SOH: 0.999930 | True SOH: 0.999930
+  Step  400 | Reward:    329381.38 | EMS SOH: 0.999851 | True SOH: 0.999851
+  Step  600 | Reward:    489470.00 | EMS SOH: 0.999772 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633291.36
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.999707
+SOH Error: +0.000000
+Mean Sigma: 0.5000
+
+======================================================================
+SCENARIO: BMS_EST_SOH | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166757.76 | EMS SOH: 0.953307 | True SOH: 0.999930
+  Step  400 | Reward:    329387.29 | EMS SOH: 0.953307 | True SOH: 0.999851
+  Step  600 | Reward:    489474.19 | EMS SOH: 0.953307 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633300.33
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.953307
+SOH Error: -0.046400
+Mean Sigma: 0.5047
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_1PP | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166759.22 | EMS SOH: 0.943307 | True SOH: 0.999930
+  Step  400 | Reward:    329388.89 | EMS SOH: 0.943307 | True SOH: 0.999851
+  Step  600 | Reward:    489475.26 | EMS SOH: 0.943307 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633302.54
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.943307
+SOH Error: -0.056400
+Mean Sigma: 0.5057
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_3PP | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166762.16 | EMS SOH: 0.923307 | True SOH: 0.999930
+  Step  400 | Reward:    329392.66 | EMS SOH: 0.923307 | True SOH: 0.999851
+  Step  600 | Reward:    489478.19 | EMS SOH: 0.923307 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633307.91
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.923307
+SOH Error: -0.076400
+Mean Sigma: 0.5077
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_5PP | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166764.38 | EMS SOH: 0.903307 | True SOH: 0.999930
+  Step  400 | Reward:    329395.86 | EMS SOH: 0.903307 | True SOH: 0.999851
+  Step  600 | Reward:    489480.45 | EMS SOH: 0.903307 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633312.92
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.903307
+SOH Error: -0.096400
+Mean Sigma: 0.5097
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_20PP | CYCLE: HWFET
+======================================================================
+  Step  200 | Reward:    166772.53 | EMS SOH: 0.753307 | True SOH: 0.999930
+  Step  400 | Reward:    329419.70 | EMS SOH: 0.753307 | True SOH: 0.999851
+  Step  600 | Reward:    489486.66 | EMS SOH: 0.753307 | True SOH: 0.999772
+
+Complete: 765 steps, Reward: 633337.77
+Final SOC: 0.4740, True SOH: 0.999707, EMS SOH: 0.753307
+SOH Error: -0.246400
+Mean Sigma: 0.5247
+
+#### WLTC_Class3b: 1801 timesteps, 1800.0 s
+
+======================================================================
+SCENARIO: TRUE_SOH | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190875.59 | EMS SOH: 0.999972 | True SOH: 0.999972
+  Step  400 | Reward:    377466.62 | EMS SOH: 0.999934 | True SOH: 0.999934
+  Step  600 | Reward:    573703.45 | EMS SOH: 0.999923 | True SOH: 0.999923
+  Step  800 | Reward:    755427.87 | EMS SOH: 0.999862 | True SOH: 0.999862
+  Step 1000 | Reward:    937970.44 | EMS SOH: 0.999801 | True SOH: 0.999801
+  Step 1200 | Reward:   1113770.01 | EMS SOH: 0.999732 | True SOH: 0.999732
+  Step 1400 | Reward:   1282624.10 | EMS SOH: 0.999658 | True SOH: 0.999658
+  Step 1600 | Reward:   1451298.43 | EMS SOH: 0.999577 | True SOH: 0.999577
+  Step 1800 | Reward:   1614461.93 | EMS SOH: 0.999471 | True SOH: 0.999471
+
+Complete: 1800 steps, Reward: 1614461.93
+Final SOC: 0.4187, True SOH: 0.999471, EMS SOH: 0.999471
+SOH Error: -0.000000
+Mean Sigma: 0.5000
+
+======================================================================
+SCENARIO: BMS_EST_SOH | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190883.15 | EMS SOH: 0.953307 | True SOH: 0.999972
+  Step  400 | Reward:    377477.09 | EMS SOH: 0.953307 | True SOH: 0.999934
+  Step  600 | Reward:    573720.08 | EMS SOH: 0.953307 | True SOH: 0.999923
+  Step  800 | Reward:    755464.12 | EMS SOH: 0.953307 | True SOH: 0.999862
+  Step 1000 | Reward:    938020.11 | EMS SOH: 0.953307 | True SOH: 0.999801
+  Step 1200 | Reward:   1113835.12 | EMS SOH: 0.953307 | True SOH: 0.999732
+  Step 1400 | Reward:   1282684.84 | EMS SOH: 0.953307 | True SOH: 0.999658
+  Step 1600 | Reward:   1451363.07 | EMS SOH: 0.953307 | True SOH: 0.999577
+  Step 1800 | Reward:   1614511.90 | EMS SOH: 0.953307 | True SOH: 0.999471
+
+Complete: 1800 steps, Reward: 1614511.90
+Final SOC: 0.4188, True SOH: 0.999471, EMS SOH: 0.953307
+SOH Error: -0.046165
+Mean Sigma: 0.5047
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_1PP | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190884.67 | EMS SOH: 0.943307 | True SOH: 0.999972
+  Step  400 | Reward:    377479.25 | EMS SOH: 0.943307 | True SOH: 0.999934
+  Step  600 | Reward:    573723.58 | EMS SOH: 0.943307 | True SOH: 0.999923
+  Step  800 | Reward:    755471.90 | EMS SOH: 0.943307 | True SOH: 0.999862
+  Step 1000 | Reward:    938030.57 | EMS SOH: 0.943307 | True SOH: 0.999801
+  Step 1200 | Reward:   1113848.93 | EMS SOH: 0.943307 | True SOH: 0.999732
+  Step 1400 | Reward:   1282698.91 | EMS SOH: 0.943307 | True SOH: 0.999658
+  Step 1600 | Reward:   1451377.98 | EMS SOH: 0.943307 | True SOH: 0.999577
+  Step 1800 | Reward:   1614523.87 | EMS SOH: 0.943307 | True SOH: 0.999471
+
+Complete: 1800 steps, Reward: 1614523.87
+Final SOC: 0.4188, True SOH: 0.999471, EMS SOH: 0.943307
+SOH Error: -0.056165
+Mean Sigma: 0.5057
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_3PP | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190887.66 | EMS SOH: 0.923307 | True SOH: 0.999972
+  Step  400 | Reward:    377483.62 | EMS SOH: 0.923307 | True SOH: 0.999934
+  Step  600 | Reward:    573730.64 | EMS SOH: 0.923307 | True SOH: 0.999923
+  Step  800 | Reward:    755487.56 | EMS SOH: 0.923307 | True SOH: 0.999862
+  Step 1000 | Reward:    938051.54 | EMS SOH: 0.923307 | True SOH: 0.999801
+  Step 1200 | Reward:   1113876.63 | EMS SOH: 0.923307 | True SOH: 0.999732
+  Step 1400 | Reward:   1282727.46 | EMS SOH: 0.923307 | True SOH: 0.999659
+  Step 1600 | Reward:   1451408.37 | EMS SOH: 0.923307 | True SOH: 0.999577
+  Step 1800 | Reward:   1614547.88 | EMS SOH: 0.923307 | True SOH: 0.999471
+
+Complete: 1800 steps, Reward: 1614547.88
+Final SOC: 0.4188, True SOH: 0.999471, EMS SOH: 0.923307
+SOH Error: -0.076165
+Mean Sigma: 0.5077
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_5PP | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190890.67 | EMS SOH: 0.903307 | True SOH: 0.999972
+  Step  400 | Reward:    377488.10 | EMS SOH: 0.903307 | True SOH: 0.999934
+  Step  600 | Reward:    573737.82 | EMS SOH: 0.903307 | True SOH: 0.999923
+  Step  800 | Reward:    755503.42 | EMS SOH: 0.903307 | True SOH: 0.999862
+  Step 1000 | Reward:    938072.75 | EMS SOH: 0.903307 | True SOH: 0.999801
+  Step 1200 | Reward:   1113904.64 | EMS SOH: 0.903307 | True SOH: 0.999732
+  Step 1400 | Reward:   1282756.74 | EMS SOH: 0.903307 | True SOH: 0.999659
+  Step 1600 | Reward:   1451439.56 | EMS SOH: 0.903307 | True SOH: 0.999577
+  Step 1800 | Reward:   1614573.32 | EMS SOH: 0.903307 | True SOH: 0.999471
+
+Complete: 1800 steps, Reward: 1614573.32
+Final SOC: 0.4188, True SOH: 0.999471, EMS SOH: 0.903307
+SOH Error: -0.096165
+Mean Sigma: 0.5097
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_20PP | CYCLE: WLTC_Class3b
+======================================================================
+  Step  200 | Reward:    190913.26 | EMS SOH: 0.753307 | True SOH: 0.999972
+  Step  400 | Reward:    377518.74 | EMS SOH: 0.753307 | True SOH: 0.999934
+  Step  600 | Reward:    573789.73 | EMS SOH: 0.753307 | True SOH: 0.999923
+  Step  800 | Reward:    755614.50 | EMS SOH: 0.753307 | True SOH: 0.999863
+  Step 1000 | Reward:    938217.74 | EMS SOH: 0.753307 | True SOH: 0.999801
+  Step 1200 | Reward:   1114095.89 | EMS SOH: 0.753307 | True SOH: 0.999732
+  Step 1400 | Reward:   1282963.51 | EMS SOH: 0.753307 | True SOH: 0.999659
+  Step 1600 | Reward:   1451661.96 | EMS SOH: 0.753307 | True SOH: 0.999577
+  Step 1800 | Reward:   1614759.36 | EMS SOH: 0.753307 | True SOH: 0.999472
+
+Complete: 1800 steps, Reward: 1614759.36
+Final SOC: 0.4189, True SOH: 0.999472, EMS SOH: 0.753307
+SOH Error: -0.246165
+Mean Sigma: 0.5247
+
+======================================================================
+SUMMARY vs TRUE_SOH
+======================================================================
+UDDS          BMS_EST_SOH         reward +0.00394%  energy   -0.493 Wh (-0.0346%)  sigma +0.0047  completed=True
+UDDS          NEGATIVE_BIAS_1PP   reward +0.00484%  energy   -0.606 Wh (-0.0426%)  sigma +0.0057  completed=True
+UDDS          NEGATIVE_BIAS_3PP   reward +0.00666%  energy   -0.834 Wh (-0.0587%)  sigma +0.0077  completed=True
+UDDS          NEGATIVE_BIAS_5PP   reward +0.00841%  energy   -1.055 Wh (-0.0742%)  sigma +0.0097  completed=True
+UDDS          NEGATIVE_BIAS_20PP  reward +0.02115%  energy   -2.675 Wh (-0.1881%)  sigma +0.0247  completed=True
+HWFET         BMS_EST_SOH         reward +0.00142%  energy   -0.047 Wh (-0.0020%)  sigma +0.0047  completed=True
+HWFET         NEGATIVE_BIAS_1PP   reward +0.00177%  energy   -0.062 Wh (-0.0027%)  sigma +0.0057  completed=True
+HWFET         NEGATIVE_BIAS_3PP   reward +0.00261%  energy   -0.105 Wh (-0.0045%)  sigma +0.0077  completed=True
+HWFET         NEGATIVE_BIAS_5PP   reward +0.00340%  energy   -0.144 Wh (-0.0062%)  sigma +0.0097  completed=True
+HWFET         NEGATIVE_BIAS_20PP  reward +0.00733%  energy   -0.321 Wh (-0.0139%)  sigma +0.0247  completed=True
+WLTC_Class3b  BMS_EST_SOH         reward +0.00310%  energy   -0.331 Wh (-0.0099%)  sigma +0.0046  completed=True
+WLTC_Class3b  NEGATIVE_BIAS_1PP   reward +0.00384%  energy   -0.416 Wh (-0.0125%)  sigma +0.0056  completed=True
+WLTC_Class3b  NEGATIVE_BIAS_3PP   reward +0.00532%  energy   -0.585 Wh (-0.0175%)  sigma +0.0076  completed=True
+WLTC_Class3b  NEGATIVE_BIAS_5PP   reward +0.00690%  energy   -0.777 Wh (-0.0233%)  sigma +0.0096  completed=True
+WLTC_Class3b  NEGATIVE_BIAS_20PP  reward +0.01842%  energy   -2.332 Wh (-0.0699%)  sigma +0.0246  completed=True
+
+Saved to C:\Users\ss778\AppData\Local\Claude-Data\claude_pzs8sxrjxfjjc\scratch-workspaces\61612fda-d10f-491e-9b2c-03b9602193e3\5c1c51d4-bca9-4131-a48d-71b64ba02919\scratch-2026-12-08-c18dc4\btp1\results\task3_soh_error_sensitivity

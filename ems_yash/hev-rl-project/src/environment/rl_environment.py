@@ -278,6 +278,23 @@ class EnergyManagementEnv(gym.Env):
         return state
 
     # ------------------------------------------------------------------
+    # True (physical) health state
+    # ------------------------------------------------------------------
+
+    def _true_health(self) -> dict[str, float]:
+        """
+        Return the true physical health state of the plant.
+
+        The EMS policy may observe an AI-estimated battery SOH
+        (BMS_ESTIMATED mode), but the plant physics, the Wu et al.
+        reward and the safety constraints must always be evaluated on
+        the true physical state. Otherwise an estimation bias leaks
+        directly into the reward and the constraint checks.
+        """
+
+        return self.powertrain.health_interface.health_model.get_health_state()
+
+    # ------------------------------------------------------------------
     # High-precision reward state
     # ------------------------------------------------------------------
 
@@ -392,13 +409,16 @@ class EnergyManagementEnv(gym.Env):
         # Initialize high-precision reward state
         # --------------------------------------------------------------
 
+        # Reward is always computed on the true physical state.
+        true_health = self._true_health()
+
         self._reward_state = self._build_reward_state(
             velocity_kmh=velocity_kmh,
             wheel_torque_nm=wheel_torque_nm,
             soc=soc,
-            battery_soh=battery_soh,
-            motor1_soh=motor1_soh,
-            motor2_soh=motor2_soh,
+            battery_soh=float(true_health["battery_soh"]),
+            motor1_soh=float(true_health["motor1_soh"]),
+            motor2_soh=float(true_health["motor2_soh"]),
         )
 
         # --------------------------------------------------------------
@@ -589,8 +609,9 @@ class EnergyManagementEnv(gym.Env):
             )
         )
 
-        # Get current health state for constraint checking
-        current_health = self.powertrain.health_interface.get_health_state(self.simulation_time_s)
+        # Constraints are checked on the true physical health state,
+        # never on the BMS estimate seen by the policy.
+        current_health = self._true_health()
 
         pre_step_constraint_result = (
             self.constraint_checker.check(
@@ -682,12 +703,23 @@ class EnergyManagementEnv(gym.Env):
         # Physical constraint check AFTER powertrain simulation
         # --------------------------------------------------------------
 
+        # True physical health: used for constraints and reward.
+        true_health_after = self._true_health()
+
+        # Health seen by the EMS policy (true or BMS-estimated),
+        # evaluated at the current simulation time.
+        observed_health_after = (
+            self.powertrain.health_interface.get_health_state(
+                self.simulation_time_s
+            )
+        )
+
         post_step_constraint_result = (
             self.constraint_checker.check(
                 soc=float(result.soc),
-                battery_soh=float(result.battery_soh),
-                motor1_soh=float(result.motor1_soh),
-                motor2_soh=float(result.motor2_soh),
+                battery_soh=float(true_health_after["battery_soh"]),
+                motor1_soh=float(true_health_after["motor1_soh"]),
+                motor2_soh=float(true_health_after["motor2_soh"]),
                 motor1_speed_rpm=float(result.motor1_speed_rpm),
                 motor2_speed_rpm=float(result.motor2_speed_rpm),
                 motor1_torque_nm=float(result.motor1_torque_nm),
@@ -745,9 +777,9 @@ class EnergyManagementEnv(gym.Env):
             velocity_kmh=target_velocity_kmh,
             wheel_torque_nm=next_wheel_torque_nm,
             soc=float(result.soc),
-            battery_soh=float(result.battery_soh),
-            motor1_soh=float(result.motor1_soh),
-            motor2_soh=float(result.motor2_soh),
+            battery_soh=float(true_health_after["battery_soh"]),
+            motor1_soh=float(true_health_after["motor1_soh"]),
+            motor2_soh=float(true_health_after["motor2_soh"]),
         )
 
         # --------------------------------------------------------------
@@ -773,9 +805,9 @@ class EnergyManagementEnv(gym.Env):
             velocity_kmh=target_velocity_kmh,
             wheel_torque_nm=next_wheel_torque_nm,
             soc=result.soc,
-            battery_soh=result.battery_soh,
-            motor1_soh=result.motor1_soh,
-            motor2_soh=result.motor2_soh,
+            battery_soh=float(observed_health_after["battery_soh"]),
+            motor1_soh=float(observed_health_after["motor1_soh"]),
+            motor2_soh=float(observed_health_after["motor2_soh"]),
         )
 
         self.current_state = next_state
@@ -855,9 +887,11 @@ class EnergyManagementEnv(gym.Env):
             ),
 
             "soc": result.soc,
-            "battery_soh": result.battery_soh,
-            "motor1_soh": result.motor1_soh,
-            "motor2_soh": result.motor2_soh,
+            # battery_soh: value seen by the EMS policy (may be estimated)
+            "battery_soh": float(observed_health_after["battery_soh"]),
+            "true_battery_soh": float(true_health_after["battery_soh"]),
+            "motor1_soh": float(true_health_after["motor1_soh"]),
+            "motor2_soh": float(true_health_after["motor2_soh"]),
 
             "motor1_feasible": result.motor1_feasible,
             "motor2_feasible": result.motor2_feasible,
