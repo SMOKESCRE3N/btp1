@@ -1,0 +1,134 @@
+======================================================================
+PHASE 3B — TRUE vs AI SOH COMPARISON EXPERIMENT
+======================================================================
+
+This experiment compares EMS behavior under two SOH information modes:
+  1. TRUE_PHYSICAL: EMS receives true battery SOH
+  2. BMS_ESTIMATED: EMS receives AI-estimated battery SOH
+
+Policy: Health-aware deterministic torque allocation
+  sigma_tor = 0.50 + 0.10 * (1.0 - battery_soh)
+  (Conservative sensitivity to maintain motor feasibility)
+
+Loaded UDDS cycle: 1370 timesteps, 1369.0 seconds
+
+Policy: HealthAwareDeterministicPolicy(base=0.50, sensitivity=0.10)
+
+Loaded BMS trace: SOHTraceAdapter(samples=556, duration=11100.0h)
+
+
+======================================================================
+EXPERIMENT 1: TRUE_PHYSICAL MODE
+======================================================================
+EMS receives true physical battery SOH from degradation model
+
+
+======================================================================
+RUNNING EPISODE: TRUE_PHYSICAL
+======================================================================
+
+  Step  100 | Reward: 91450.83 | EMS SOH: 0.999981 | True SOH: 0.999981 | SOC: 0.5927
+  Step  200 | Reward: 184990.45 | EMS SOH: 0.999957 | True SOH: 0.999957 | SOC: 0.5864
+  Step  300 | Reward: 265302.08 | EMS SOH: 0.999916 | True SOH: 0.999916 | SOC: 0.5667
+  Step  400 | Reward: 362812.52 | EMS SOH: 0.999891 | True SOH: 0.999891 | SOC: 0.5663
+  Step  500 | Reward: 455414.48 | EMS SOH: 0.999864 | True SOH: 0.999864 | SOC: 0.5600
+  Step  600 | Reward: 549483.21 | EMS SOH: 0.999848 | True SOH: 0.999848 | SOC: 0.5558
+  Step  700 | Reward: 645617.89 | EMS SOH: 0.999832 | True SOH: 0.999832 | SOC: 0.5535
+  Step  800 | Reward: 736767.56 | EMS SOH: 0.999807 | True SOH: 0.999807 | SOC: 0.5466
+  Step  900 | Reward: 827648.48 | EMS SOH: 0.999788 | True SOH: 0.999787 | SOC: 0.5392
+  Step 1000 | Reward: 920624.68 | EMS SOH: 0.999769 | True SOH: 0.999769 | SOC: 0.5340
+  Step 1100 | Reward: 1017567.82 | EMS SOH: 0.999756 | True SOH: 0.999756 | SOC: 0.5323
+  Step 1200 | Reward: 1112392.33 | EMS SOH: 0.999739 | True SOH: 0.999739 | SOC: 0.5287
+  Step 1300 | Reward: 1204598.69 | EMS SOH: 0.999722 | True SOH: 0.999722 | SOC: 0.5225
+
+======================================================================
+EPISODE COMPLETE: TRUE_PHYSICAL
+======================================================================
+  Timesteps: 1369
+  Total Reward: 1272732.86
+  Final SOC: 0.522701
+  Final EMS Battery SOH: 0.999713
+  Final True Battery SOH: 0.999713
+
+  [TERMINATED] Constraint violation: ()
+
+======================================================================
+EXPERIMENT 2: BMS_ESTIMATED MODE
+======================================================================
+EMS receives AI-estimated battery SOH from BMS trace
+
+
+======================================================================
+RUNNING EPISODE: BMS_ESTIMATED
+======================================================================
+
+  Step  100 | Reward: 92837.40 | EMS SOH: 0.953307 | True SOH: 0.999981 | SOC: 0.5927
+  Step  200 | Reward: 188358.82 | EMS SOH: 0.953307 | True SOH: 0.999957 | SOC: 0.5864
+  Step  300 | Reward: 271121.10 | EMS SOH: 0.953307 | True SOH: 0.999916 | SOC: 0.5667
+  Step  400 | Reward: 371178.36 | EMS SOH: 0.953307 | True SOH: 0.999891 | SOC: 0.5663
+  Step  500 | Reward: 466144.09 | EMS SOH: 0.953307 | True SOH: 0.999864 | SOC: 0.5600
+  Step  600 | Reward: 561602.18 | EMS SOH: 0.953307 | True SOH: 0.999848 | SOC: 0.5558
+  Step  700 | Reward: 659316.31 | EMS SOH: 0.953307 | True SOH: 0.999832 | SOC: 0.5535
+  Step  800 | Reward: 752451.88 | EMS SOH: 0.953307 | True SOH: 0.999807 | SOC: 0.5466
+  Step  900 | Reward: 844847.00 | EMS SOH: 0.953307 | True SOH: 0.999787 | SOC: 0.5392
+  Step 1000 | Reward: 939393.27 | EMS SOH: 0.953307 | True SOH: 0.999769 | SOC: 0.5340
+  Step 1100 | Reward: 1037517.56 | EMS SOH: 0.953307 | True SOH: 0.999756 | SOC: 0.5323
+  Step 1200 | Reward: 1133819.58 | EMS SOH: 0.953307 | True SOH: 0.999739 | SOC: 0.5287
+  Step 1300 | Reward: 1227321.08 | EMS SOH: 0.953307 | True SOH: 0.999722 | SOC: 0.5225
+
+======================================================================
+EPISODE COMPLETE: BMS_ESTIMATED
+======================================================================
+  Timesteps: 1369
+  Total Reward: 1296525.42
+  Final SOC: 0.522728
+  Final EMS Battery SOH: 0.953307
+  Final True Battery SOH: 0.999713
+
+  [TERMINATED] Constraint violation: ()
+
+======================================================================
+COMPARISON: TRUE_PHYSICAL vs BMS_ESTIMATED
+======================================================================
+
+1. SOH SEPARATION VALIDATION
+----------------------------------------------------------------------
+  TRUE mode: EMS SOH == Physical SOH? False
+    [WARNING] Max difference: 0.000000030
+  AI mode: EMS SOH != Physical SOH? True
+    MAE: 0.046534, Max Error: 0.046693
+  Physical SOH identical in both modes? False
+    [CRITICAL] Physical SOH diverged: max diff = 0.000000018
+    This indicates data leakage or incorrect SOH routing!
+
+2. EPISODE METRICS
+----------------------------------------------------------------------
+  Metric                    TRUE            AI              Difference     
+----------------------------------------------------------------------
+  Timesteps                 1369            1369            0              
+  Episode Reward            1272732.86      1296525.42      23792.56       
+  Final SOC                 0.522701        0.522728        0.000027       
+  Final EMS SOH             0.999713        0.953307        -0.046406      
+  Final True SOH            0.999713        0.999713        0.000000       
+
+3. POLICY RESPONSE TO SOH DIFFERENCES
+----------------------------------------------------------------------
+  TRUE mode: sigma_tor range [0.5000, 0.5000]
+  AI mode: sigma_tor range [0.5047, 0.5047]
+  Mean sigma_tor difference: 0.004653
+
+4. VALIDATION STATUS
+----------------------------------------------------------------------
+  [FAIL] TRUE mode: EMS uses physical SOH
+  [PASS] AI mode: EMS uses estimated SOH
+  [FAIL] Physical SOH evolution identical
+  [FAIL] Both episodes completed
+
+[FAILURE] Validation checks failed. Review integration logic.
+
+Results saved to: D:\Desktop\btp_kaam\ems_yash\hev-rl-project\results\phase3b\true_vs_ai_comparison.npz
+
+======================================================================
+PHASE 3B EXPERIMENT COMPLETE
+======================================================================
+

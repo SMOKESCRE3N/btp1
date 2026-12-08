@@ -1,0 +1,97 @@
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_complete.py", line 461, in main
+    env = EnergyManagementEnv(
+        driving_cycle=cycle,
+    ...<2 lines>...
+        health_interface=health_interface,
+    )
+TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_complete.py", line 461, in main
+    env = EnergyManagementEnv(
+        driving_cycle=cycle,
+    ...<2 lines>...
+        health_interface=health_interface,
+    )
+TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_complete.py", line 461, in main
+    env = EnergyManagementEnv(
+        driving_cycle=cycle,
+    ...<2 lines>...
+        health_interface=health_interface,
+    )
+TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_complete.py", line 461, in main
+    env = EnergyManagementEnv(
+        driving_cycle=cycle,
+    ...<2 lines>...
+        health_interface=health_interface,
+    )
+TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_complete.py", line 461, in main
+    env = EnergyManagementEnv(
+        driving_cycle=cycle,
+    ...<2 lines>...
+        health_interface=health_interface,
+    )
+TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+======================================================================
+TASK 3: SOH ESTIMATION ERROR SENSITIVITY ANALYSIS
+======================================================================
+Date: 2026-12-07 22:40:31
+Output: D:\Desktop\btp_kaam\results\task3_soh_error_sensitivity
+
+Scenarios:
+  - TRUE_SOH
+  - LSTM_SOH
+  - NEGATIVE_BIAS_1PP
+  - NEGATIVE_BIAS_3PP
+  - NEGATIVE_BIAS_5PP
+
+Loading driving cycle...
+  UDDS: 1370 timesteps, 1369.0 seconds
+
+Loading BMS SOH trace...
+  Loaded: 556 samples
+  Duration: 11100.0 hours
+  Initial BMS SOH: 0.953307
+
+Creating health-aware policy...
+  HealthAwareDeterministicPolicy(base=0.50, sensitivity=0.10)
+
+======================================================================
+RUNNING EXPERIMENTS
+======================================================================
+
+[ERROR] Scenario TRUE_SOH failed:
+  TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+
+
+[ERROR] Scenario LSTM_SOH failed:
+  TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+
+
+[ERROR] Scenario NEGATIVE_BIAS_1PP failed:
+  TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+
+
+[ERROR] Scenario NEGATIVE_BIAS_3PP failed:
+  TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+
+
+[ERROR] Scenario NEGATIVE_BIAS_5PP failed:
+  TypeError: EnergyManagementEnv.__init__() got an unexpected keyword argument 'driving_cycle'
+
+======================================================================
+SENSITIVITY ANALYSIS
+======================================================================
+
+[WARNING] TRUE_SOH baseline not found, skipping sensitivity analysis
+======================================================================
+TASK 3 EXPERIMENT COMPLETE
+======================================================================
+Results saved to: D:\Desktop\btp_kaam\results\task3_soh_error_sensitivity
+

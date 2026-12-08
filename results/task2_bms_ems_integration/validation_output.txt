@@ -1,0 +1,80 @@
+======================================================================
+PHASE 3B INTEGRATION VALIDATION
+======================================================================
+
+Loaded BMS trace: SOHTraceAdapter(samples=556, duration=11100.0h)
+
+Created health degradation model
+
+TEST 1: TRUE_PHYSICAL MODE
+----------------------------------------------------------------------
+  EMS Battery SOH: 1.000000
+  True Battery SOH: 1.000000
+  Motor 1 SOH: 1.000000
+  Motor 2 SOH: 1.000000
+  [PASS] TRUE mode: EMS uses physical SOH
+
+TEST 2: BMS_ESTIMATED MODE
+----------------------------------------------------------------------
+
+  Simulation time: 0.0 hours
+    EMS Battery SOH: 0.953307 (from BMS trace)
+    True Battery SOH: 1.000000 (from physical model)
+    Motor 1 SOH: 1.000000 (always physical)
+    Motor 2 SOH: 1.000000 (always physical)
+    SOH Difference: 0.046693
+
+  Simulation time: 1.0 hours
+    EMS Battery SOH: 0.953307 (from BMS trace)
+    True Battery SOH: 1.000000 (from physical model)
+    Motor 1 SOH: 1.000000 (always physical)
+    Motor 2 SOH: 1.000000 (always physical)
+    SOH Difference: 0.046693
+
+  Simulation time: 20.0 hours
+    EMS Battery SOH: 0.955599 (from BMS trace)
+    True Battery SOH: 1.000000 (from physical model)
+    Motor 1 SOH: 1.000000 (always physical)
+    Motor 2 SOH: 1.000000 (always physical)
+    SOH Difference: 0.044401
+
+  Simulation time: 100.0 hours
+    EMS Battery SOH: 0.964843 (from BMS trace)
+    True Battery SOH: 1.000000 (from physical model)
+    Motor 1 SOH: 1.000000 (always physical)
+    Motor 2 SOH: 1.000000 (always physical)
+    SOH Difference: 0.035157
+
+TEST 3: SOH SEPARATION VALIDATION
+----------------------------------------------------------------------
+  TRUE mode:
+    EMS SOH: 1.000000
+    Physical SOH: 1.000000
+    Match: True
+
+  AI mode:
+    EMS SOH: 0.953307
+    Physical SOH: 1.000000
+    Match: False
+
+VALIDATION RESULTS:
+----------------------------------------------------------------------
+  [PASS] TRUE mode: EMS uses physical SOH
+  [PASS] AI mode: EMS uses estimated SOH (differs from physical)
+  [PASS] Physical SOH identical in both interfaces
+  [PASS] Motor SOH always from physical model
+  [PASS] AI estimated SOH comes from BMS trace
+
+======================================================================
+[SUCCESS] PHASE 3B INTEGRATION VALIDATED
+======================================================================
+
+Key findings:
+  - BMS_ESTIMATED mode successfully provides AI-estimated SOH to EMS
+  - Physical battery SOH evolution is independent of EMS-visible SOH
+  - Motor SOH values always come from physical degradation model
+  - SOH routing logic correctly separates true and estimated values
+
+Next step: Resolve motor efficiency map interpolation issue
+to enable full episode experiments.
+

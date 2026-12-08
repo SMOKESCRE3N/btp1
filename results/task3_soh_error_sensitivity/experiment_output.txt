@@ -1,0 +1,21 @@
+======================================================================
+TASK 3: SOH ERROR SENSITIVITY ANALYSIS
+======================================================================
+
+Scenarios:
+  - TRUE_SOH
+  - LSTM_SOH
+  - NEGATIVE_BIAS_1PP
+  - NEGATIVE_BIAS_3PP
+  - NEGATIVE_BIAS_5PP
+
+Loaded UDDS: 1370 timesteps, 1369.0 seconds
+Loaded BMS trace: 556 samples
+
+Traceback (most recent call last):
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_experiment.py", line 316, in <module>
+    main()
+    ~~~~^^
+  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\run_task3_sensitivity_experiment.py", line 253, in main
+    policy = HealthAwareDeterministicPolicy(base_sigma=0.5, sensitivity=0.1)
+TypeError: HealthAwareDeterministicPolicy.__init__() got an unexpected keyword argument 'base_sigma'

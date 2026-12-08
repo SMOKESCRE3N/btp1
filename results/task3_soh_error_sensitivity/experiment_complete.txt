@@ -1,0 +1,97 @@
+======================================================================
+TASK 3: SOH ESTIMATION ERROR SENSITIVITY ANALYSIS
+======================================================================
+Date: 2026-12-07 22:45:15
+
+UDDS: 1370 timesteps, 1369.0 seconds
+
+BMS Trace: 556 samples
+Initial BMS SOH: 0.953307
+
+Policy: HealthAwareDeterministicPolicy(base=0.50, sensitivity=0.10)
+
+======================================================================
+RUNNING EXPERIMENTS
+======================================================================
+
+======================================================================
+SCENARIO: TRUE_SOH
+======================================================================
+  Step  200 | Reward:    184990.45 | EMS SOH: 0.999958 | True SOH: 0.999958
+  Step  400 | Reward:    362812.52 | EMS SOH: 0.999891 | True SOH: 0.999891
+  Step  600 | Reward:    549483.21 | EMS SOH: 0.999848 | True SOH: 0.999848
+  Step  800 | Reward:    736767.56 | EMS SOH: 0.999807 | True SOH: 0.999807
+  Step 1000 | Reward:    920624.68 | EMS SOH: 0.999769 | True SOH: 0.999769
+  Step 1200 | Reward:   1112392.33 | EMS SOH: 0.999739 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1272732.86
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.999713
+SOH Error: +0.000000
+Mean Sigma: 0.5000
+
+======================================================================
+SCENARIO: LSTM_SOH
+======================================================================
+  Step  200 | Reward:    188358.82 | EMS SOH: 0.953307 | True SOH: 0.999958
+  Step  400 | Reward:    371178.36 | EMS SOH: 0.953307 | True SOH: 0.999891
+  Step  600 | Reward:    561602.18 | EMS SOH: 0.953307 | True SOH: 0.999848
+  Step  800 | Reward:    752451.88 | EMS SOH: 0.953307 | True SOH: 0.999807
+  Step 1000 | Reward:    939393.27 | EMS SOH: 0.953307 | True SOH: 0.999769
+  Step 1200 | Reward:   1133819.58 | EMS SOH: 0.953307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1296525.42
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.953307
+SOH Error: -0.046406
+Mean Sigma: 0.5047
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_1PP
+======================================================================
+  Step  200 | Reward:    188360.43 | EMS SOH: 0.943307 | True SOH: 0.999958
+  Step  400 | Reward:    371180.54 | EMS SOH: 0.943307 | True SOH: 0.999891
+  Step  600 | Reward:    561607.40 | EMS SOH: 0.943307 | True SOH: 0.999848
+  Step  800 | Reward:    752459.81 | EMS SOH: 0.943307 | True SOH: 0.999807
+  Step 1000 | Reward:    939401.89 | EMS SOH: 0.943307 | True SOH: 0.999769
+  Step 1200 | Reward:   1133830.27 | EMS SOH: 0.943307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1296538.06
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.943307
+SOH Error: -0.056406
+Mean Sigma: 0.5057
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_3PP
+======================================================================
+  Step  200 | Reward:    188363.72 | EMS SOH: 0.923307 | True SOH: 0.999958
+  Step  400 | Reward:    371185.22 | EMS SOH: 0.923307 | True SOH: 0.999891
+  Step  600 | Reward:    561618.22 | EMS SOH: 0.923307 | True SOH: 0.999848
+  Step  800 | Reward:    752476.08 | EMS SOH: 0.923307 | True SOH: 0.999807
+  Step 1000 | Reward:    939419.63 | EMS SOH: 0.923307 | True SOH: 0.999769
+  Step 1200 | Reward:   1133851.77 | EMS SOH: 0.923307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1296563.49
+Final SOC: 0.5227, True SOH: 0.999713, EMS SOH: 0.923307
+SOH Error: -0.076406
+Mean Sigma: 0.5077
+
+======================================================================
+SCENARIO: NEGATIVE_BIAS_5PP
+======================================================================
+  Step  200 | Reward:    188366.99 | EMS SOH: 0.903307 | True SOH: 0.999958
+  Step  400 | Reward:    371189.64 | EMS SOH: 0.903307 | True SOH: 0.999891
+  Step  600 | Reward:    561628.45 | EMS SOH: 0.903307 | True SOH: 0.999848
+  Step  800 | Reward:    752491.82 | EMS SOH: 0.903307 | True SOH: 0.999807
+  Step 1000 | Reward:    939436.61 | EMS SOH: 0.903307 | True SOH: 0.999769
+  Step 1200 | Reward:   1133872.34 | EMS SOH: 0.903307 | True SOH: 0.999739
+
+Complete: 1369 steps, Reward: 1296587.96
+Final SOC: 0.5228, True SOH: 0.999713, EMS SOH: 0.903307
+SOH Error: -0.096406
+Mean Sigma: 0.5097
+
+Saved: D:\Desktop\btp_kaam\results\task3_soh_error_sensitivity\TASK3_EXPERIMENT_RESULTS.csv
+Saved: D:\Desktop\btp_kaam\results\task3_soh_error_sensitivity\TASK3_SUMMARY.json
+
+======================================================================
+TASK 3 COMPLETE
+======================================================================

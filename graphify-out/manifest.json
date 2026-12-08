@@ -1,0 +1,806 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1790094048.9436784,
+    "seen": 1790095263.5615919,
+    "ast_hash": "3ac995fbf93552a991ecab9b63f776aa",
+    "semantic_hash": "3ac995fbf93552a991ecab9b63f776aa"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/ablation_study.py": {
+    "mtime": 1790081566.8896582,
+    "seen": 1790095263.5616035,
+    "ast_hash": "e98e65e2dda7f4a071bea31fe9955a7c",
+    "semantic_hash": "e98e65e2dda7f4a071bea31fe9955a7c"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/attention_plot.py": {
+    "mtime": 1790081566.8916566,
+    "seen": 1790095263.5616088,
+    "ast_hash": "fc298c72e3ebce13d11bbb6697c744aa",
+    "semantic_hash": "fc298c72e3ebce13d11bbb6697c744aa"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/baseline_lstm.py": {
+    "mtime": 1790081566.892659,
+    "seen": 1790095263.5616114,
+    "ast_hash": "b0b24cd9b66660b80e34eb6156720efa",
+    "semantic_hash": "b0b24cd9b66660b80e34eb6156720efa"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/battery_prediction_plots.py": {
+    "mtime": 1790081566.8936584,
+    "seen": 1790095263.5616148,
+    "ast_hash": "f91f1d94a25ad09c70a88ccc39addb9c",
+    "semantic_hash": "f91f1d94a25ad09c70a88ccc39addb9c"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/build_dataset.py": {
+    "mtime": 1790081566.8946538,
+    "seen": 1790095263.5616176,
+    "ast_hash": "da77d7334355e8b78a5cc826c46185c9",
+    "semantic_hash": "da77d7334355e8b78a5cc826c46185c9"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/build_sequences.py": {
+    "mtime": 1790081566.896652,
+    "seen": 1790095263.5616207,
+    "ast_hash": "0a49b2deb25f9064c58215e9a26b2422",
+    "semantic_hash": "0a49b2deb25f9064c58215e9a26b2422"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/cross_validate.py": {
+    "mtime": 1790081566.8976524,
+    "seen": 1790095263.5616233,
+    "ast_hash": "b211689365b08aa27a3d7fd09dd3fb1b",
+    "semantic_hash": "b211689365b08aa27a3d7fd09dd3fb1b"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/cv_prediction_plots.py": {
+    "mtime": 1790081566.898657,
+    "seen": 1790095263.5616262,
+    "ast_hash": "9c0dda9bc01a06affc9b8a84d6751c31",
+    "semantic_hash": "9c0dda9bc01a06affc9b8a84d6751c31"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/evaluate.py": {
+    "mtime": 1790081566.89966,
+    "seen": 1790095263.5616286,
+    "ast_hash": "94a3c83be1df7a848a51485713d52653",
+    "semantic_hash": "94a3c83be1df7a848a51485713d52653"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/final_summary.py": {
+    "mtime": 1790081566.90165,
+    "seen": 1790095263.5616314,
+    "ast_hash": "d4faeab1c5789c7bd20e73d82cc0d506",
+    "semantic_hash": "d4faeab1c5789c7bd20e73d82cc0d506"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/generate_plots.py": {
+    "mtime": 1790081566.9026725,
+    "seen": 1790095263.5616345,
+    "ast_hash": "05a13050d519ee02700693edf0be1cb5",
+    "semantic_hash": "05a13050d519ee02700693edf0be1cb5"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/model_comparison.py": {
+    "mtime": 1790081566.9036613,
+    "seen": 1790095263.5616372,
+    "ast_hash": "b9e8cccfa80061d7a46bab5cf9395bd3",
+    "semantic_hash": "b9e8cccfa80061d7a46bab5cf9395bd3"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/run_experiment.py": {
+    "mtime": 1790081566.9046483,
+    "seen": 1790095263.5616398,
+    "ast_hash": "77ef63d5ad16d671e1e715ca40d4eb5f",
+    "semantic_hash": "77ef63d5ad16d671e1e715ca40d4eb5f"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/test_model.py": {
+    "mtime": 1790081566.9056487,
+    "seen": 1790095263.5616422,
+    "ast_hash": "768413c783f3031f67477a2739881518",
+    "semantic_hash": "768413c783f3031f67477a2739881518"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/test_split.py": {
+    "mtime": 1790081566.9066546,
+    "seen": 1790095263.5616448,
+    "ast_hash": "fc44f7dbef5d3224a7fd924d216131b3",
+    "semantic_hash": "fc44f7dbef5d3224a7fd924d216131b3"
+  },
+  "battery-health-cnn-tcn-lstm/scripts/train.py": {
+    "mtime": 1790081566.9076536,
+    "seen": 1790095263.5616474,
+    "ast_hash": "8e7e69e7d877f88bf12ad18b62660a9f",
+    "semantic_hash": "8e7e69e7d877f88bf12ad18b62660a9f"
+  },
+  "battery-health-cnn-tcn-lstm/src/__init__.py": {
+    "mtime": 1790081566.908653,
+    "seen": 1790095263.5616505,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/data/__init__.py": {
+    "mtime": 1790081566.9096508,
+    "seen": 1790095263.561653,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/data/nasa_loader.py": {
+    "mtime": 1790081566.910652,
+    "seen": 1790095263.5616555,
+    "ast_hash": "b9ec3d6b9909be1a44e3b52d7cd1138f",
+    "semantic_hash": "b9ec3d6b9909be1a44e3b52d7cd1138f"
+  },
+  "battery-health-cnn-tcn-lstm/src/data/sequence_dataset.py": {
+    "mtime": 1790081566.9116483,
+    "seen": 1790095263.5616581,
+    "ast_hash": "441339778588c6236a7c8409a6903476",
+    "semantic_hash": "441339778588c6236a7c8409a6903476"
+  },
+  "battery-health-cnn-tcn-lstm/src/evaluation/__init__.py": {
+    "mtime": 1790081566.912651,
+    "seen": 1790095263.5616608,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/evaluation/metrics.py": {
+    "mtime": 1790081566.913653,
+    "seen": 1790095263.5616643,
+    "ast_hash": "80fe387f8099a7bcad00d10e41d5f169",
+    "semantic_hash": "80fe387f8099a7bcad00d10e41d5f169"
+  },
+  "battery-health-cnn-tcn-lstm/src/evaluation/splits.py": {
+    "mtime": 1790081566.9146576,
+    "seen": 1790095263.5616667,
+    "ast_hash": "eaf1b0f274472f353df3eab2623a77eb",
+    "semantic_hash": "eaf1b0f274472f353df3eab2623a77eb"
+  },
+  "battery-health-cnn-tcn-lstm/src/features/__init__.py": {
+    "mtime": 1790081566.9166567,
+    "seen": 1790095263.5616693,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/features/electrochemical.py": {
+    "mtime": 1790081566.9176526,
+    "seen": 1790095263.561672,
+    "ast_hash": "b70f541178f9c9be86d542262f53e445",
+    "semantic_hash": "b70f541178f9c9be86d542262f53e445"
+  },
+  "battery-health-cnn-tcn-lstm/src/models/__init__.py": {
+    "mtime": 1790081566.9186497,
+    "seen": 1790095263.5616746,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/models/hybrid_model.py": {
+    "mtime": 1790081566.9196491,
+    "seen": 1790095263.561677,
+    "ast_hash": "dbd149d23ee5df80ba9cd8ece1cffb5d",
+    "semantic_hash": "dbd149d23ee5df80ba9cd8ece1cffb5d"
+  },
+  "battery-health-cnn-tcn-lstm/src/training/__init__.py": {
+    "mtime": 1790081566.920655,
+    "seen": 1790095263.5616796,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/training/trainer.py": {
+    "mtime": 1790081566.9216523,
+    "seen": 1790095263.5616822,
+    "ast_hash": "149509d25dedb8d57fa55d5dab6687a4",
+    "semantic_hash": "149509d25dedb8d57fa55d5dab6687a4"
+  },
+  "battery-health-cnn-tcn-lstm/src/visualization/__init__.py": {
+    "mtime": 1790081566.9226599,
+    "seen": 1790095263.5616848,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "battery-health-cnn-tcn-lstm/src/visualization/plots.py": {
+    "mtime": 1790081566.9246528,
+    "seen": 1790095263.5616872,
+    "ast_hash": "bd0ee49ad1da2f8cfff0e50dbc201148",
+    "semantic_hash": "bd0ee49ad1da2f8cfff0e50dbc201148"
+  },
+  "ems(y)/hev-rl-project/src/agent/__init__.py": {
+    "mtime": 1790081801.3289154,
+    "seen": 1790095263.5616899,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "ems(y)/hev-rl-project/src/agent/actor.py": {
+    "mtime": 1790081801.329913,
+    "seen": 1790095263.5616925,
+    "ast_hash": "df51368d54dfdb39eb805436da8246dc",
+    "semantic_hash": "df51368d54dfdb39eb805436da8246dc"
+  },
+  "ems(y)/hev-rl-project/src/agent/critic.py": {
+    "mtime": 1790081801.330916,
+    "seen": 1790095263.5616946,
+    "ast_hash": "154baf0d9f69e14c5d780353cc255c03",
+    "semantic_hash": "154baf0d9f69e14c5d780353cc255c03"
+  },
+  "ems(y)/hev-rl-project/src/agent/ddpg_agent.py": {
+    "mtime": 1790081801.3319116,
+    "seen": 1790095263.5616975,
+    "ast_hash": "a04a490fb12e4b1d4ef6e1c3757fbc08",
+    "semantic_hash": "a04a490fb12e4b1d4ef6e1c3757fbc08"
+  },
+  "ems(y)/hev-rl-project/src/agent/feasible_action_mapper.py": {
+    "mtime": 1790081801.3329134,
+    "seen": 1790095263.5617003,
+    "ast_hash": "dab90c679eb7cbaa826fbba5e4bc5cb3",
+    "semantic_hash": "dab90c679eb7cbaa826fbba5e4bc5cb3"
+  },
+  "ems(y)/hev-rl-project/src/agent/history_encoder.py": {
+    "mtime": 1790081801.3329134,
+    "seen": 1790095263.561703,
+    "ast_hash": "6d3d5d5d8b04f6869c22711f1c493aa8",
+    "semantic_hash": "6d3d5d5d8b04f6869c22711f1c493aa8"
+  },
+  "ems(y)/hev-rl-project/src/agent/recurrent_encoder.py": {
+    "mtime": 1790081801.3339162,
+    "seen": 1790095263.5617056,
+    "ast_hash": "2d7c3977cbdbd8487ef958fc9c02122d",
+    "semantic_hash": "2d7c3977cbdbd8487ef958fc9c02122d"
+  },
+  "ems(y)/hev-rl-project/src/agent/replay_buffer.py": {
+    "mtime": 1790081801.3349152,
+    "seen": 1790095263.561708,
+    "ast_hash": "c6290a1d0dd6d7592f2c2159881701dc",
+    "semantic_hash": "c6290a1d0dd6d7592f2c2159881701dc"
+  },
+  "ems(y)/hev-rl-project/src/agent/self_attention.py": {
+    "mtime": 1790081801.3359213,
+    "seen": 1790095263.5617106,
+    "ast_hash": "57a2cb45e55eb7986692e2a2ed6de53c",
+    "semantic_hash": "57a2cb45e55eb7986692e2a2ed6de53c"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_action_feasibility.py": {
+    "mtime": 1790081801.3359213,
+    "seen": 1790095263.5617135,
+    "ast_hash": "23a0d9a953c3f3f4f2488632995bff3b",
+    "semantic_hash": "23a0d9a953c3f3f4f2488632995bff3b"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_action_feasibility_strategy.py": {
+    "mtime": 1790081801.336915,
+    "seen": 1790095263.5617163,
+    "ast_hash": "e9dbf3d96da621a100e0cce6efac2f3b",
+    "semantic_hash": "e9dbf3d96da621a100e0cce6efac2f3b"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_action_mapping_interface.py": {
+    "mtime": 1790081801.3379128,
+    "seen": 1790095263.5617201,
+    "ast_hash": "7ddb2e42318fd4ad68df888b0063a222",
+    "semantic_hash": "7ddb2e42318fd4ad68df888b0063a222"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_ddpg_agent.py": {
+    "mtime": 1790081801.3389127,
+    "seen": 1790095263.561723,
+    "ast_hash": "413692fde2e9ff4634e2867555192b33",
+    "semantic_hash": "413692fde2e9ff4634e2867555192b33"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_ddpg_feasible_action_path.py": {
+    "mtime": 1790081801.3399124,
+    "seen": 1790095263.5617251,
+    "ast_hash": "bfe8fd03e82993191f795af014ae228c",
+    "semantic_hash": "bfe8fd03e82993191f795af014ae228c"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_end_to_end.py": {
+    "mtime": 1790081801.34091,
+    "seen": 1790095263.5617278,
+    "ast_hash": "e446e5c62411609d7578d8268d01a7ac",
+    "semantic_hash": "e446e5c62411609d7578d8268d01a7ac"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_feasible_action_mapper.py": {
+    "mtime": 1790081801.3419082,
+    "seen": 1790095263.5617306,
+    "ast_hash": "f18fb4c208b939b166db2dce58b217ed",
+    "semantic_hash": "f18fb4c208b939b166db2dce58b217ed"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_feasible_action_mapping.py": {
+    "mtime": 1790081801.3429153,
+    "seen": 1790095263.561733,
+    "ast_hash": "e0adfd0a7c11bee9e0508872103dface",
+    "semantic_hash": "e0adfd0a7c11bee9e0508872103dface"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_full_episode.py": {
+    "mtime": 1790081801.3439107,
+    "seen": 1790095263.5617356,
+    "ast_hash": "b5700d4d2d2e348b32e1011a46846ca2",
+    "semantic_hash": "b5700d4d2d2e348b32e1011a46846ca2"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_geared_torque.py": {
+    "mtime": 1790081801.3439107,
+    "seen": 1790095263.5617385,
+    "ast_hash": "51f1fedfbeb9680323f9483789c39cdf",
+    "semantic_hash": "51f1fedfbeb9680323f9483789c39cdf"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_networks.py": {
+    "mtime": 1790081801.3449101,
+    "seen": 1790095263.561741,
+    "ast_hash": "1feeba198d74bb3240b3282e1b2d11e0",
+    "semantic_hash": "1feeba198d74bb3240b3282e1b2d11e0"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_replay_buffer.py": {
+    "mtime": 1790081801.34591,
+    "seen": 1790095263.5617435,
+    "ast_hash": "59384204201a9cc0b69862e1cd9d1652",
+    "semantic_hash": "59384204201a9cc0b69862e1cd9d1652"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_replay_compatibility.py": {
+    "mtime": 1790081801.34591,
+    "seen": 1790095263.5617464,
+    "ast_hash": "1c2a555420532622fe7c12c72329d109",
+    "semantic_hash": "1c2a555420532622fe7c12c72329d109"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_replay_target_action_audit.py": {
+    "mtime": 1790081801.3469079,
+    "seen": 1790095263.561749,
+    "ast_hash": "c552c5559d5c6e917781b103d607e343",
+    "semantic_hash": "c552c5559d5c6e917781b103d607e343"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_training_loop.py": {
+    "mtime": 1790081801.3479075,
+    "seen": 1790095263.5617516,
+    "ast_hash": "1c220e034d0451bbbedae487c7615da9",
+    "semantic_hash": "1c220e034d0451bbbedae487c7615da9"
+  },
+  "ems(y)/hev-rl-project/src/agent/test_training_stability.py": {
+    "mtime": 1790081801.3489103,
+    "seen": 1790095263.5617542,
+    "ast_hash": "55148dd2c562f2f6fb3539d91dba9502",
+    "semantic_hash": "55148dd2c562f2f6fb3539d91dba9502"
+  },
+  "ems(y)/hev-rl-project/src/data/create_mixed_test.py": {
+    "mtime": 1790081801.3499103,
+    "seen": 1790095263.5617566,
+    "ast_hash": "90d02282f7500ec310d1fc90e3887fc2",
+    "semantic_hash": "90d02282f7500ec310d1fc90e3887fc2"
+  },
+  "ems(y)/hev-rl-project/src/data/create_mixed_training.py": {
+    "mtime": 1790081801.3499103,
+    "seen": 1790095263.5617597,
+    "ast_hash": "349a090e905da7f1ce7e8f9e5cca94e0",
+    "semantic_hash": "349a090e905da7f1ce7e8f9e5cca94e0"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_cltc_p.py": {
+    "mtime": 1790081801.3509138,
+    "seen": 1790095263.5617623,
+    "ast_hash": "2cade013bc846aacd241c4be678ebce5",
+    "semantic_hash": "2cade013bc846aacd241c4be678ebce5"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_ftp75.py": {
+    "mtime": 1790081801.3519104,
+    "seen": 1790095263.5617652,
+    "ast_hash": "efe74bdedbbbc8350777408a81e2add8",
+    "semantic_hash": "efe74bdedbbbc8350777408a81e2add8"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_hwfet.py": {
+    "mtime": 1790081801.3519104,
+    "seen": 1790095263.5617676,
+    "ast_hash": "c0c6e746c66aea4e5bec88ed1d2c79df",
+    "semantic_hash": "c0c6e746c66aea4e5bec88ed1d2c79df"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_nedc.py": {
+    "mtime": 1790081801.3529105,
+    "seen": 1790095263.5617702,
+    "ast_hash": "b6fe5f7433775c812b92659195b022e3",
+    "semantic_hash": "b6fe5f7433775c812b92659195b022e3"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_udds.py": {
+    "mtime": 1790081801.3539097,
+    "seen": 1790095263.5617728,
+    "ast_hash": "34440cbd719dddfd29a5d60f1cbf84c0",
+    "semantic_hash": "34440cbd719dddfd29a5d60f1cbf84c0"
+  },
+  "ems(y)/hev-rl-project/src/data/extract_wltc.py": {
+    "mtime": 1790081801.3539097,
+    "seen": 1790095263.5617754,
+    "ast_hash": "5d5d0b1c24b751d2f0e03b27172be01a",
+    "semantic_hash": "5d5d0b1c24b751d2f0e03b27172be01a"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_actual_cycle.py": {
+    "mtime": 1790081801.3549101,
+    "seen": 1790095263.5617778,
+    "ast_hash": "3b99e14eac41c04093d109a49cceb326",
+    "semantic_hash": "3b99e14eac41c04093d109a49cceb326"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_cltc_p.py": {
+    "mtime": 1790081801.3549101,
+    "seen": 1790095263.5617805,
+    "ast_hash": "c5a30724d846b9cc6094e49473ae74a0",
+    "semantic_hash": "c5a30724d846b9cc6094e49473ae74a0"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_hwfet.py": {
+    "mtime": 1790081801.3559105,
+    "seen": 1790095263.5617833,
+    "ast_hash": "26792dc3bcfbeb46fce1781e42108a48",
+    "semantic_hash": "26792dc3bcfbeb46fce1781e42108a48"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_mixed_test.py": {
+    "mtime": 1790081801.3559105,
+    "seen": 1790095263.561786,
+    "ast_hash": "12ab75c50af9cb05c2d2051046daedaa",
+    "semantic_hash": "12ab75c50af9cb05c2d2051046daedaa"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_mixed_training.py": {
+    "mtime": 1790081801.3569076,
+    "seen": 1790095263.5617883,
+    "ast_hash": "79efd8b2c6774f9826be34eadf41adbd",
+    "semantic_hash": "79efd8b2c6774f9826be34eadf41adbd"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_udds.py": {
+    "mtime": 1790081801.3569076,
+    "seen": 1790095263.561791,
+    "ast_hash": "5ffb7d8ff6adf4b05fe02aabc56474f2",
+    "semantic_hash": "5ffb7d8ff6adf4b05fe02aabc56474f2"
+  },
+  "ems(y)/hev-rl-project/src/data/plot_wltc.py": {
+    "mtime": 1790081801.3579104,
+    "seen": 1790095263.5617938,
+    "ast_hash": "15df99e0f4369e813fa60b07df999971",
+    "semantic_hash": "15df99e0f4369e813fa60b07df999971"
+  },
+  "ems(y)/hev-rl-project/src/data/validate_phase1.py": {
+    "mtime": 1790081801.3589122,
+    "seen": 1790095263.5617962,
+    "ast_hash": "b45d10748ab79075f95b7766d3ff57bc",
+    "semantic_hash": "b45d10748ab79075f95b7766d3ff57bc"
+  },
+  "ems(y)/hev-rl-project/src/environment/__init__.py": {
+    "mtime": 1790081801.3589122,
+    "seen": 1790095263.5617988,
+    "ast_hash": "dbdf38b44353a07c69f8eaef3c9b97f3",
+    "semantic_hash": "dbdf38b44353a07c69f8eaef3c9b97f3"
+  },
+  "ems(y)/hev-rl-project/src/environment/battery_model.py": {
+    "mtime": 1790081801.3599105,
+    "seen": 1790095263.5618014,
+    "ast_hash": "1d92195551a2268033a94a9386f5e240",
+    "semantic_hash": "1d92195551a2268033a94a9386f5e240"
+  },
+  "ems(y)/hev-rl-project/src/environment/constraints.py": {
+    "mtime": 1790081801.3609102,
+    "seen": 1790095263.561804,
+    "ast_hash": "ef107ba56633876fa429fd51f1e9297c",
+    "semantic_hash": "ef107ba56633876fa429fd51f1e9297c"
+  },
+  "ems(y)/hev-rl-project/src/environment/health_model.py": {
+    "mtime": 1790081801.3619103,
+    "seen": 1790095263.561807,
+    "ast_hash": "365d07809bd79d101548d513a42ab3d9",
+    "semantic_hash": "365d07809bd79d101548d513a42ab3d9"
+  },
+  "ems(y)/hev-rl-project/src/environment/integrated_powertrain.py": {
+    "mtime": 1790081801.3619103,
+    "seen": 1790095263.5618093,
+    "ast_hash": "4577809315c5a40e831214be6290f0a1",
+    "semantic_hash": "4577809315c5a40e831214be6290f0a1"
+  },
+  "ems(y)/hev-rl-project/src/environment/motor_efficiency_map.py": {
+    "mtime": 1790081801.3629074,
+    "seen": 1790095263.5618122,
+    "ast_hash": "37f0a012d6132fbeec6a18d3b4c08db7",
+    "semantic_hash": "37f0a012d6132fbeec6a18d3b4c08db7"
+  },
+  "ems(y)/hev-rl-project/src/environment/motor_model.py": {
+    "mtime": 1790081801.3639116,
+    "seen": 1790095263.5618148,
+    "ast_hash": "e581c7c8d4d664a7e114188e2f3f86a8",
+    "semantic_hash": "e581c7c8d4d664a7e114188e2f3f86a8"
+  },
+  "ems(y)/hev-rl-project/src/environment/motor_power.py": {
+    "mtime": 1790081801.3639116,
+    "seen": 1790095263.5618176,
+    "ast_hash": "05819277b10f0ec7a8bae4a93f8bccdc",
+    "semantic_hash": "05819277b10f0ec7a8bae4a93f8bccdc"
+  },
+  "ems(y)/hev-rl-project/src/environment/reward.py": {
+    "mtime": 1790081801.364913,
+    "seen": 1790095263.5618203,
+    "ast_hash": "1ac4da7307a5db903b7ed41edc83ed6e",
+    "semantic_hash": "1ac4da7307a5db903b7ed41edc83ed6e"
+  },
+  "ems(y)/hev-rl-project/src/environment/rl_environment.py": {
+    "mtime": 1790081801.3659127,
+    "seen": 1790095263.5618227,
+    "ast_hash": "c1c60ef34e71b431510e9ef8ab863794",
+    "semantic_hash": "c1c60ef34e71b431510e9ef8ab863794"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_battery_model.py": {
+    "mtime": 1790081801.3659127,
+    "seen": 1790095263.5618253,
+    "ast_hash": "cc2fee5ec27a8a57dd2dea1e8a8a9944",
+    "semantic_hash": "cc2fee5ec27a8a57dd2dea1e8a8a9944"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_constraint_integration.py": {
+    "mtime": 1790081801.3669086,
+    "seen": 1790095263.561828,
+    "ast_hash": "1027478607118d59c3efc7d734f5db7c",
+    "semantic_hash": "1027478607118d59c3efc7d734f5db7c"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_constraints.py": {
+    "mtime": 1790081801.3679104,
+    "seen": 1790095263.5618308,
+    "ast_hash": "afa3b3fc20a31beded53fbf3a8baa35a",
+    "semantic_hash": "afa3b3fc20a31beded53fbf3a8baa35a"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_health_model.py": {
+    "mtime": 1790081801.3679104,
+    "seen": 1790095263.5618353,
+    "ast_hash": "b4a92652fdbfef8d0b250ea752196826",
+    "semantic_hash": "b4a92652fdbfef8d0b250ea752196826"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_integrated_health.py": {
+    "mtime": 1790081801.3689082,
+    "seen": 1790095263.5618382,
+    "ast_hash": "051b81833285d996cfee0361b39f43b8",
+    "semantic_hash": "051b81833285d996cfee0361b39f43b8"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_integrated_powertrain.py": {
+    "mtime": 1790081801.3689082,
+    "seen": 1790095263.5618405,
+    "ast_hash": "84cfa6913b5f7b06dec997c3f6ed79f9",
+    "semantic_hash": "84cfa6913b5f7b06dec997c3f6ed79f9"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_motor_efficiency_map.py": {
+    "mtime": 1790081801.3699105,
+    "seen": 1790095263.5618432,
+    "ast_hash": "e82d16ebb0ec1a17b326b6d098a9df02",
+    "semantic_hash": "e82d16ebb0ec1a17b326b6d098a9df02"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_motor_model.py": {
+    "mtime": 1790081801.370918,
+    "seen": 1790095263.561846,
+    "ast_hash": "7eb99a733f0c724a646d835f15d597b5",
+    "semantic_hash": "7eb99a733f0c724a646d835f15d597b5"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_motor_power.py": {
+    "mtime": 1790081801.370918,
+    "seen": 1790095263.5618486,
+    "ast_hash": "41d5d87f32b76642bd6cfa3c2cc59d2b",
+    "semantic_hash": "41d5d87f32b76642bd6cfa3c2cc59d2b"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_reward.py": {
+    "mtime": 1790081801.3719134,
+    "seen": 1790095263.561851,
+    "ast_hash": "a9cd86a3beae17c9f54bf710cae13422",
+    "semantic_hash": "a9cd86a3beae17c9f54bf710cae13422"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_reward_integration.py": {
+    "mtime": 1790081801.3719134,
+    "seen": 1790095263.5618536,
+    "ast_hash": "7d01441d989bf42518bf1b7f0f9d736c",
+    "semantic_hash": "7d01441d989bf42518bf1b7f0f9d736c"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_rl_environment.py": {
+    "mtime": 1790081801.3729124,
+    "seen": 1790095263.5618565,
+    "ast_hash": "4aabe2d411b33957d49f24ca33d982d1",
+    "semantic_hash": "4aabe2d411b33957d49f24ca33d982d1"
+  },
+  "ems(y)/hev-rl-project/src/environment/test_vehicle_dynamics.py": {
+    "mtime": 1790081801.3729124,
+    "seen": 1790095263.5618591,
+    "ast_hash": "290a32c767b7d07ea4064ad402bf3428",
+    "semantic_hash": "290a32c767b7d07ea4064ad402bf3428"
+  },
+  "ems(y)/hev-rl-project/src/environment/vehicle_dynamics.py": {
+    "mtime": 1790081801.3739083,
+    "seen": 1790095263.5618615,
+    "ast_hash": "210b9455c73b52f20d70918078b2968a",
+    "semantic_hash": "210b9455c73b52f20d70918078b2968a"
+  },
+  "ems(y)/hev-rl-project/test_environment.py": {
+    "mtime": 1790081801.374915,
+    "seen": 1790095263.5618641,
+    "ast_hash": "594843e25a817b662efc206396c04f0f",
+    "semantic_hash": "594843e25a817b662efc206396c04f0f"
+  },
+  "ems(y)/hev-rl-project/test_mps.py": {
+    "mtime": 1790081801.3759131,
+    "seen": 1790095263.5618732,
+    "ast_hash": "c7b685703fc45ae401075813f15f2661",
+    "semantic_hash": "c7b685703fc45ae401075813f15f2661"
+  },
+  ".claude/skills/graphify/SKILL.md": {
+    "mtime": 1790094048.8089888,
+    "seen": 1790095263.561876,
+    "ast_hash": "b10224376cdb873ee154b818d39aa5bb",
+    "semantic_hash": "b10224376cdb873ee154b818d39aa5bb"
+  },
+  ".claude/skills/graphify/references/extraction-spec.md": {
+    "mtime": 1790079960.385763,
+    "seen": 1790095263.5618787,
+    "ast_hash": "42fef56a01698118f7fd722acdadea34",
+    "semantic_hash": "42fef56a01698118f7fd722acdadea34"
+  },
+  "battery-health-cnn-tcn-lstm/README.md": {
+    "mtime": 1790081564.1911428,
+    "seen": 1790095263.5618813,
+    "ast_hash": "c18b97236a995d9ab36668c9add86e6d",
+    "semantic_hash": "c18b97236a995d9ab36668c9add86e6d"
+  },
+  "battery-health-cnn-tcn-lstm/data/raw/NASA/Batteries/README.txt": {
+    "mtime": 1790081566.7242858,
+    "seen": 1790095263.561884,
+    "ast_hash": "3f44cc83c65a302e81b8cdc6670863e3",
+    "semantic_hash": "3f44cc83c65a302e81b8cdc6670863e3"
+  },
+  "battery-health-cnn-tcn-lstm/results/final_summary/final_results.txt": {
+    "mtime": 1790081566.764387,
+    "seen": 1790095263.5618868,
+    "ast_hash": "6235306d38ad265a4348dff27f75b9b1",
+    "semantic_hash": "6235306d38ad265a4348dff27f75b9b1"
+  },
+  "ems(y)/hev-rl-project/DATASET_PROVENANCE.md": {
+    "mtime": 1790081801.302912,
+    "seen": 1790095263.5618892,
+    "ast_hash": "eb13bc9a2efc7168e90200e65c8672c0",
+    "semantic_hash": "eb13bc9a2efc7168e90200e65c8672c0"
+  },
+  "ems(y)/hev-rl-project/README.md": {
+    "mtime": 1790081801.302912,
+    "seen": 1790095263.5618918,
+    "ast_hash": "77e17ba6f68f44a41a94d40bfb7741d9",
+    "semantic_hash": "77e17ba6f68f44a41a94d40bfb7741d9"
+  },
+  "ems(y)/hev-rl-project/data/raw/FTP75_raw.txt": {
+    "mtime": 1790081801.3209095,
+    "seen": 1790095263.5618944,
+    "ast_hash": "e982644fe9c2648c41e415e7c0f814ae",
+    "semantic_hash": "e982644fe9c2648c41e415e7c0f814ae"
+  },
+  "ems(y)/hev-rl-project/data/raw/HWFET_raw.txt": {
+    "mtime": 1790081801.3219082,
+    "seen": 1790095263.561897,
+    "ast_hash": "a628c7aa8e3bbc7899c14a556550cb43",
+    "semantic_hash": "a628c7aa8e3bbc7899c14a556550cb43"
+  },
+  "ems(y)/hev-rl-project/data/raw/UDDS_raw.txt": {
+    "mtime": 1790081801.3259141,
+    "seen": 1790095263.5618994,
+    "ast_hash": "ef5fa7f3507650bc625fbbcfce4480f9",
+    "semantic_hash": "ef5fa7f3507650bc625fbbcfce4480f9"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/B0005_ablation_prediction.png": {
+    "mtime": 1790081566.7756712,
+    "seen": 1790095263.561902,
+    "ast_hash": "f18809d83828b8b4aee163e99c2428ac",
+    "semantic_hash": "f18809d83828b8b4aee163e99c2428ac"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/B0006_ablation_prediction.png": {
+    "mtime": 1790081566.7770226,
+    "seen": 1790095263.561905,
+    "ast_hash": "f162cf269efe74bc7f519b66370a39da",
+    "semantic_hash": "f162cf269efe74bc7f519b66370a39da"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/B0007_ablation_prediction.png": {
+    "mtime": 1790081566.7770226,
+    "seen": 1790095263.5619075,
+    "ast_hash": "e9389ccf57a95bb902f1adb6e9201ad1",
+    "semantic_hash": "e9389ccf57a95bb902f1adb6e9201ad1"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/B0018_ablation_prediction.png": {
+    "mtime": 1790081566.790664,
+    "seen": 1790095263.56191,
+    "ast_hash": "4e264793973046c19ddfe94c5b8bf948",
+    "semantic_hash": "4e264793973046c19ddfe94c5b8bf948"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/ablation_mae.png": {
+    "mtime": 1790081566.7926602,
+    "seen": 1790095263.5619125,
+    "ast_hash": "a6346b9d7e20b38dbeef6b2acefa1601",
+    "semantic_hash": "a6346b9d7e20b38dbeef6b2acefa1601"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/ablation_r2.png": {
+    "mtime": 1790081566.7956636,
+    "seen": 1790095263.5619152,
+    "ast_hash": "afa7da8e09ab47de0eda6c7d12499297",
+    "semantic_hash": "afa7da8e09ab47de0eda6c7d12499297"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/ablation/ablation_rmse.png": {
+    "mtime": 1790081566.796749,
+    "seen": 1790095263.561918,
+    "ast_hash": "87794a7a28808b2295858a98eb31936e",
+    "semantic_hash": "87794a7a28808b2295858a98eb31936e"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/actual_vs_predicted.png": {
+    "mtime": 1790081566.796749,
+    "seen": 1790095263.5619204,
+    "ast_hash": "32304e0c2fd362ff19b52f46e754cd1e",
+    "semantic_hash": "32304e0c2fd362ff19b52f46e754cd1e"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/attention_weights.png": {
+    "mtime": 1790081566.796749,
+    "seen": 1790095263.561923,
+    "ast_hash": "43c5d51525c25ffbb2adeb1f750cfb27",
+    "semantic_hash": "43c5d51525c25ffbb2adeb1f750cfb27"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/batteries/B0005_prediction.png": {
+    "mtime": 1790081566.810707,
+    "seen": 1790095263.5619254,
+    "ast_hash": "dbbbd3d62a44f1181b60d7480c0ead3b",
+    "semantic_hash": "dbbbd3d62a44f1181b60d7480c0ead3b"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/batteries/B0006_prediction.png": {
+    "mtime": 1790081566.810707,
+    "seen": 1790095263.5619283,
+    "ast_hash": "6b27618f490b9a4b2499c9d5960652ae",
+    "semantic_hash": "6b27618f490b9a4b2499c9d5960652ae"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/batteries/B0007_prediction.png": {
+    "mtime": 1790081566.810707,
+    "seen": 1790095263.561931,
+    "ast_hash": "cb59e3510eafe7d8c9d8c928dcbb1343",
+    "semantic_hash": "cb59e3510eafe7d8c9d8c928dcbb1343"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/batteries/B0018_prediction.png": {
+    "mtime": 1790081566.825548,
+    "seen": 1790095263.5619335,
+    "ast_hash": "9728248a14c938446e587d7f2f1f5eb1",
+    "semantic_hash": "9728248a14c938446e587d7f2f1f5eb1"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation/B0005_cv_prediction.png": {
+    "mtime": 1790081566.8277106,
+    "seen": 1790095263.561936,
+    "ast_hash": "adb44c8df186e981c30b32dcf0677580",
+    "semantic_hash": "adb44c8df186e981c30b32dcf0677580"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation/B0006_cv_prediction.png": {
+    "mtime": 1790081566.8277106,
+    "seen": 1790095263.5619385,
+    "ast_hash": "0073276da7a4a973eda93f54e035424c",
+    "semantic_hash": "0073276da7a4a973eda93f54e035424c"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation/B0007_cv_prediction.png": {
+    "mtime": 1790081566.8440673,
+    "seen": 1790095263.561941,
+    "ast_hash": "aa463a7aa5a3a0e4ef14af455c236a2b",
+    "semantic_hash": "aa463a7aa5a3a0e4ef14af455c236a2b"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation/B0018_cv_prediction.png": {
+    "mtime": 1790081566.8579795,
+    "seen": 1790095263.5619435,
+    "ast_hash": "74022f07b7663d03e4cd6e75ad3c2487",
+    "semantic_hash": "74022f07b7663d03e4cd6e75ad3c2487"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation_errors.png": {
+    "mtime": 1790081566.8609965,
+    "seen": 1790095263.5619462,
+    "ast_hash": "8639ceef2f40d1abcdd3e458884a54f9",
+    "semantic_hash": "8639ceef2f40d1abcdd3e458884a54f9"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/cross_validation_r2.png": {
+    "mtime": 1790081566.8617253,
+    "seen": 1790095263.5619488,
+    "ast_hash": "44c63b2039405bd6b17abccc336fd522",
+    "semantic_hash": "44c63b2039405bd6b17abccc336fd522"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/model_comparison/average_model_performance.png": {
+    "mtime": 1790081566.8617253,
+    "seen": 1790095263.5619514,
+    "ast_hash": "1bdc9db3e1f793477772c44e2aad4e31",
+    "semantic_hash": "1bdc9db3e1f793477772c44e2aad4e31"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/model_comparison/mae_comparison.png": {
+    "mtime": 1790081566.8617253,
+    "seen": 1790095263.5619543,
+    "ast_hash": "beed394e20e9c71e6016b3f329f224d2",
+    "semantic_hash": "beed394e20e9c71e6016b3f329f224d2"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/model_comparison/r2_comparison.png": {
+    "mtime": 1790081566.8726566,
+    "seen": 1790095263.5619571,
+    "ast_hash": "27e72d9b7712f47db6740e44a122f7a0",
+    "semantic_hash": "27e72d9b7712f47db6740e44a122f7a0"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/model_comparison/rmse_comparison.png": {
+    "mtime": 1790081566.8746655,
+    "seen": 1790095263.5619595,
+    "ast_hash": "5c8780674fc36ea57c5d8b992ffe14e5",
+    "semantic_hash": "5c8780674fc36ea57c5d8b992ffe14e5"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/prediction_error.png": {
+    "mtime": 1790081566.8806455,
+    "seen": 1790095263.561962,
+    "ast_hash": "9b5e0d005a83aba367a6e8fc8dde579d",
+    "semantic_hash": "9b5e0d005a83aba367a6e8fc8dde579d"
+  },
+  "battery-health-cnn-tcn-lstm/results/plots/training_history.png": {
+    "mtime": 1790081566.8856566,
+    "seen": 1790095263.5619648,
+    "ast_hash": "876b20bab9a6bdff5ecbda8b62485f31",
+    "semantic_hash": "876b20bab9a6bdff5ecbda8b62485f31"
+  }
+}

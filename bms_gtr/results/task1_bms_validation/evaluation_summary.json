@@ -1,0 +1,44 @@
+{
+  "evaluation_date": "2026-12-07",
+  "num_seeds": 2,
+  "seeds": [
+    123,
+    42
+  ],
+  "batteries": [
+    "B0005",
+    "B0006",
+    "B0007",
+    "B0018"
+  ],
+  "models": [
+    "Ridge Regression",
+    "LSTM Baseline",
+    "CNN-LSTM"
+  ],
+  "overall_statistics": {
+    "Ridge Regression": {
+      "MAE": "0.0372 \u00b1 0.0269",
+      "RMSE": "0.0634 \u00b1 0.0498",
+      "R2": "-0.3835 \u00b1 1.7824",
+      "n_experiments": 6
+    },
+    "LSTM Baseline": {
+      "MAE": "0.0482 \u00b1 0.0395",
+      "RMSE": "0.0657 \u00b1 0.0554",
+      "R2": "0.2755 \u00b1 0.9434",
+      "n_experiments": 8
+    },
+    "CNN-LSTM": {
+      "MAE": "0.0490 \u00b1 0.0478",
+      "RMSE": "0.0712 \u00b1 0.0689",
+      "R2": "0.0578 \u00b1 1.2579",
+      "n_experiments": 7
+    }
+  },
+  "notes": [
+    "Seed 42: Complete (12/12 experiments)",
+    "Seed 123: Partial (11/12 experiments, missing B0018 CNN-LSTM)",
+    "Ridge B0006: Excluded from statistics (catastrophic PCA failure, MAE>1.4)"
+  ]
+}

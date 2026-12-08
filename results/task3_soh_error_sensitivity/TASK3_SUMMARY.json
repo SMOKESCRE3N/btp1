@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-07T22:45:24.907514",
+  "institution": "NSUT",
+  "task": "Task 3: SOH Sensitivity",
+  "cycle": "UDDS",
+  "scenarios": [
+    "TRUE_SOH",
+    "LSTM_SOH",
+    "NEGATIVE_BIAS_1PP",
+    "NEGATIVE_BIAS_3PP",
+    "NEGATIVE_BIAS_5PP"
+  ],
+  "results": [
+    {
+      "scenario": "TRUE_SOH",
+      "timesteps": 1369,
+      "episode_reward": 1272732.8573884019,
+      "initial_soc": 0.6000000238418579,
+      "initial_ems_soh": 1.0,
+      "initial_true_soh": 1.0,
+      "final_soc": 0.5227012038230896,
+      "final_ems_soh": 0.9997125864028931,
+      "final_true_soh": 0.9997126006023661,
+      "soc_consumed": 0.07729882001876831,
+      "true_soh_degradation": 0.0002873993976338918,
+      "mean_ems_soh": 0.9998405575752258,
+      "mean_true_soh": 0.999840555259277,
+      "mean_soh_error": 2.315948877118501e-09,
+      "mean_sigma_tor": 0.5000159466153431,
+      "std_sigma_tor": 8.512976019622014e-06,
+      "done": true,
+      "truncated": false,
+      "success": true
+    },
+    {
+      "scenario": "LSTM_SOH",
+      "timesteps": 1369,
+      "episode_reward": 1296525.4174787733,
+      "initial_soc": 0.6000000238418579,
+      "initial_ems_soh": 0.9533066749572754,
+      "initial_true_soh": 1.0,
+      "final_soc": 0.5227280259132385,
+      "final_ems_soh": 0.9533066749572754,
+      "final_true_soh": 0.9997126161119451,
+      "soc_consumed": 0.07727199792861938,
+      "true_soh_degradation": 0.0002873838880549373,
+      "mean_ems_soh": 0.9533065557479858,
+      "mean_true_soh": 0.9998405617580185,
+      "mean_soh_error": -0.04653400601003266,
+      "mean_sigma_tor": 0.5046693086624146,
+      "std_sigma_tor": 0.0,
+      "done": true,
+      "truncated": false,
+      "success": true
+    },
+    {
+      "scenario": "NEGATIVE_BIAS_1PP",
+      "timesteps": 1369,
+      "episode_reward": 1296538.0563789126,
+      "initial_soc": 0.6000000238418579,
+      "initial_ems_soh": 0.9433066844940186,
+      "initial_true_soh": 1.0,
+      "final_soc": 0.5227342247962952,
+      "final_ems_soh": 0.9433066844940186,
+      "final_true_soh": 0.9997126191792376,
+      "soc_consumed": 0.07726579904556274,
+      "true_soh_degradation": 0.00028738082076240623,
+      "mean_ems_soh": 0.9433068633079529,
+      "mean_true_soh": 0.9998405628559651,
+      "mean_soh_error": -0.05653369954801224,
+      "mean_sigma_tor": 0.505669355392456,
+      "std_sigma_tor": 0.0,
+      "done": true,
+      "truncated": false,
+      "success": true
+    },
+    {
+      "scenario": "NEGATIVE_BIAS_3PP",
+      "timesteps": 1369,
+      "episode_reward": 1296563.4936654477,
+      "initial_soc": 0.6000000238418579,
+      "initial_ems_soh": 0.9233067035675049,
+      "initial_true_soh": 1.0,
+      "final_soc": 0.5227466225624084,
+      "final_ems_soh": 0.9233067035675049,
+      "final_true_soh": 0.9997126255223561,
+      "soc_consumed": 0.07725340127944946,
+      "true_soh_degradation": 0.0002873744776439313,
+      "mean_ems_soh": 0.9233065843582153,
+      "mean_true_soh": 0.9998405651492714,
+      "mean_soh_error": -0.07653398079105611,
+      "mean_sigma_tor": 0.5076693296432495,
+      "std_sigma_tor": 0.0,
+      "done": true,
+      "truncated": false,
+      "success": true
+    },
+    {
+      "scenario": "NEGATIVE_BIAS_5PP",
+      "timesteps": 1369,
+      "episode_reward": 1296587.9605672644,
+      "initial_soc": 0.6000000238418579,
+      "initial_ems_soh": 0.9033066630363464,
+      "initial_true_soh": 1.0,
+      "final_soc": 0.5227586627006531,
+      "final_ems_soh": 0.9033066630363464,
+      "final_true_soh": 0.9997126323033503,
+      "soc_consumed": 0.07724136114120483,
+      "true_soh_degradation": 0.00028736769664972073,
+      "mean_ems_soh": 0.9033066630363464,
+      "mean_true_soh": 0.9998405674590993,
+      "mean_soh_error": -0.09653390442275289,
+      "mean_sigma_tor": 0.509669303894043,
+      "std_sigma_tor": 0.0,
+      "done": true,
+      "truncated": false,
+      "success": true
+    }
+  ],
+  "sensitivity": {
+    "baseline": "TRUE_SOH",
+    "comparisons": [
+      {
+        "scenario": "LSTM_SOH",
+        "soh_error": -0.04653400601003266,
+        "reward_diff": 23792.560090371408,
+        "reward_pct": 1.8694072328102547,
+        "sigma_diff": 0.004653362047071452
+      },
+      {
+        "scenario": "NEGATIVE_BIAS_1PP",
+        "soh_error": -0.05653369954801224,
+        "reward_diff": 23805.198990510777,
+        "reward_pct": 1.8704002848923156,
+        "sigma_diff": 0.005653408777112956
+      },
+      {
+        "scenario": "NEGATIVE_BIAS_3PP",
+        "soh_error": -0.07653398079105611,
+        "reward_diff": 23830.63627704582,
+        "reward_pct": 1.8723989200644475,
+        "sigma_diff": 0.007653383027906413
+      },
+      {
+        "scenario": "NEGATIVE_BIAS_5PP",
+        "soh_error": -0.09653390442275289,
+        "reward_diff": 23855.103178862482,
+        "reward_pct": 1.8743213110575476,
+        "sigma_diff": 0.00965335727869987
+      }
+    ]
+  }
+}
