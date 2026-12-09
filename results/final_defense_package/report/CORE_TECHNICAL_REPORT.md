@@ -5,32 +5,41 @@
 **Institution:** Netaji Subhas University of Technology (NSUT)  
 **Project:** B.Tech Project-I  
 **Authors:** Gitank Rana (BMS), Yash (EMS)  
-**Date:** December 2026  
-**Status:** Defense-Ready Documentation
+**Date:** December 2026 (revised 9 Dec 2026 after the SOH-leak fix)  
+**Status:** Defense documentation — every number traces to `../data/VERIFIED_NUMBERS.md`
 
 ---
 
-> **CORRECTION, 8 Dec 2026: replaces every Task 2 / Task 3 reward and energy figure in the original text.**
+> **About this revision.** The first version of this report was written before commit `ba9cd34` ("Fix SOH estimate leaking into EMS reward and constraints"). This version is rewritten against the post-fix code and data:
 >
-> The earlier "+1.87 % reward" was caused by a bug. In BMS_ESTIMATED mode the *estimated* SOH was fed into the Wu et al. reward and the safety-constraint checks as well as into the policy, so the reward measured the estimate rather than the vehicle. The environment now gives the estimate **only to the policy's observation**; the plant, the reward and the constraints use the **true physical SOH** (`ems_yash/hev-rl-project/src/environment/rl_environment.py`). Task 3 was then re-run on three cycles (`run_task3_fixed.py` → `results/task3_soh_error_sensitivity/`).
->
-> | Cycle | Distance | Energy, TRUE_SOH | BMS_EST_SOH (−4.7 pp) | BMS − 5 pp (−9.7 pp) | BMS − 20 pp (−24.7 pp, stress) |
-> |---|---|---|---|---|---|
-> | UDDS | 11.99 km | 1.4221 kWh (118.6 Wh/km) | reward +0.004 %, energy −0.49 Wh | reward +0.008 %, energy −1.06 Wh | reward +0.021 %, energy −2.67 Wh |
-> | HWFET | 16.51 km | 2.3188 kWh (140.5 Wh/km) | reward +0.001 %, energy −0.05 Wh | reward +0.003 %, energy −0.14 Wh | reward +0.007 %, energy −0.32 Wh |
-> | WLTC Class 3b | 23.27 km | 3.3344 kWh (143.3 Wh/km) | reward +0.003 %, energy −0.33 Wh | reward +0.007 %, energy −0.78 Wh | reward +0.018 %, energy −2.33 Wh |
->
-> **What this means:** on a 12–23 km cycle a 5–25 pp SOH error changes reward by less than 0.03 % and energy by less than 3 Wh (under 0.2 %). The policy still shifts the torque split as designed (Δσ ≈ 0.1 × ΔSOH), but the energy effect of that shift is negligible. There is **no +1.87 % benefit**. All 18 episodes completed with no constraint violation, including the −20 pp stress case, which previously ended at step 1 because the constraint check read the biased estimate. The final physical SOH is the same in every scenario of a cycle (difference < 2 × 10⁻⁷).
->
-> **Other corrections:** the simulated vehicle is 1,635 kg (Cd 0.25, A 2.16 m², f 0.016) with a 72 Ah × 255.5 V ≈ 18.4 kWh pack, not 1,800 kg / 50 kWh. The SOH trace comes from the hybrid CNN-TCN-LSTM-Attention model applied to all four NASA cells, so the scenario formerly called LSTM_SOH is now BMS_EST_SOH. The TRUE_SOH reward re-runs to 1,272,724 (the original run gave 1,272,733; the 9-point difference comes from library versions, not the fix).
+> - **Task 1.** The per-battery tables are recomputed from the 23 raw prediction files. The old B0006 numbers (LSTM R² 0.085, CNN-LSTM R² 0.577) could not be traced to any file; in the raw data every model fails on B0006. The "LSTM is robust" conclusion is withdrawn.
+> - **Task 2.** The "+1.87 % reward" result came from the leak and is withdrawn. The SOH trace is described as it actually is: the hybrid CNN-TCN-LSTM-Attention model over all four cells, not an LSTM on B0005.
+> - **Task 3.** The post-fix numbers are used throughout (18 episodes on three cycles).
+> - **Figures.** All figures are regenerated from raw data by `../scripts/make_figures.py`.
 
 ---
 
 ## ABSTRACT
 
-This project investigates how State of Health (SOH) estimation errors in AI-based Battery Management Systems (BMS) propagate through the interface to Energy Management Systems (EMS) and affect vehicle-level energy management decisions in dual-motor Battery Electric Vehicles (BEVs). We developed and validated a complete BMS-EMS integration pipeline comprising: (1) rigorous cross-battery SOH estimation (Leave-One-Battery-Out validation, 23 experiments), (2) a strict interface architecture separating physical and estimated SOH, and (3) controlled sensitivity experiments quantifying error propagation. Key findings: LSTM-based BMS achieves 4.8% MAE with robust cross-battery performance; the interface architecture successfully prevents estimation errors from corrupting physical battery dynamics (maximum SOH difference < 10⁻⁶ across all scenarios); SOH estimation errors of 5-10% cause measurable torque allocation changes (~0.1 × error) while maintaining safety. This work addresses a critical research gap at the BMS-EMS interface and provides the first quantitative sensitivity analysis of SOH estimation error impact on health-aware energy management.
+This project studies what happens when an AI-estimated battery State of Health (SOH) is passed from a Battery Management System (BMS) to a health-aware Energy Management System (EMS) of a dual-motor battery electric vehicle (BEV). The EMS side reproduces the vehicle, ageing models and reward of Wu et al. (2024) [1]. The BMS side follows the electrochemical-feature approach of Rahman et al. (2026) [2].
 
-**Keywords:** Battery Management System, Energy Management System, State of Health Estimation, LSTM, Dual-Motor BEV, Interface Design, Sensitivity Analysis
+**Task 1 (BMS).** We evaluated SOH estimators with leave-one-battery-out (LOBO) cross-validation on four NASA cells: each model is tested on a cell it never saw in training.
+
+- **The b3 hybrid model does not transfer.** The CNN-TCN-LSTM-Attention model of [2] reaches R² below 0 on every held-out cell (mean MAE 0.087), against the R² = 0.983 that [2] reports with a within-cell split.
+- **Simpler models do better, except on B0006.**
+  - With training-only feature scaling, a 46 k-parameter CNN-LSTM gives MAE 0.019 and an LSTM 0.026 on three of the four cells.
+  - All models fail on B0006, the cell with the most fade. They over-estimate its SOH by about 12 percentage points (pp), which is the unsafe direction.
+
+**Task 2 (interface).** We built an interface that gives the estimated SOH only to the policy's observation. The plant, the reward and the safety constraints use the true SOH.
+
+- An earlier version also fed the estimate into the reward and the constraints. That produced an apparent +1.87 % reward gain, which disappeared once the leak was fixed.
+
+**Task 3 (sensitivity).** We injected SOH errors of 4.7–24.7 pp on UDDS, HWFET and WLTC Class 3b with a rule-based health-aware policy.
+
+- **Energy and reward barely move.** Energy changed by at most 2.7 Wh (0.19 %) and reward by at most 0.021 %. All 18 episodes completed with no constraint violation.
+- **What this shows.** With the interface designed correctly and this controller, SOH estimation error of this size has a negligible effect on one drive cycle. Whether a trained DDPG-GRU-SA agent is equally insensitive remains open.
+
+**Keywords:** battery management system, energy management strategy, state of health, leave-one-battery-out, dual-motor BEV, BMS–EMS interface, sensitivity analysis
 
 ---
 
@@ -38,1532 +47,700 @@ This project investigates how State of Health (SOH) estimation errors in AI-base
 
 ### 1.1 Background and Motivation
 
-Battery Electric Vehicles (BEVs) depend on accurate battery State of Health (SOH) information for safe and efficient operation. Modern BEVs implement two critical software subsystems:
+A BEV runs two pieces of software that both depend on battery health.
 
-**Battery Management System (BMS):** Monitors battery state variables including State of Charge (SOC) and State of Health (SOH). SOH quantifies remaining capacity relative to new condition (SOH = current_capacity / initial_capacity). AI-based BMS models estimate SOH from charge/discharge curves, but these estimates contain prediction errors.
+- **The BMS** estimates the state of charge (SOC) and the state of health. SOH is defined here as capacity divided by initial capacity. Data-driven estimators predict SOH from features of the charge–discharge curves, and their estimates contain error.
+- **The EMS** decides how to share the traction torque between the motors.
 
-**Energy Management System (EMS):** Allocates power among multiple motors and battery to minimize energy consumption while respecting physical constraints. Health-aware EMS uses SOH information to protect degraded batteries by shifting load to motors.
-
-**The Interface Challenge:** When the BMS provides SOH estimates to the EMS, do the estimation errors affect vehicle performance? Can estimation errors corrupt the physical battery state used in control decisions?
+A health-aware EMS, such as the DDPG-GRU-SA strategy of Wu et al. [1], adds battery and motor SOH to its state and penalises their degradation in its reward. Wu et al. assume that the EMS knows the true SOH. In a real vehicle the EMS only receives the BMS estimate.
 
 ### 1.2 Problem Statement
 
-**Research Problem:** How do errors in AI-estimated battery State of Health propagate through the BMS-EMS interface and affect energy management decisions in a dual-motor Battery Electric Vehicle?
+**How do errors in an AI-estimated SOH, passed from the BMS to a health-aware EMS, affect the energy-management decisions and outcomes of a dual-motor BEV?**
 
-**Three Sub-Problems:**
-1. Which SOH estimation approach provides robust cross-battery generalization for BMS-EMS integration?
-2. How should the BMS-EMS interface maintain separation between physical SOH (plant dynamics) and estimated SOH (controller observation)?
-3. What is the sensitivity of EMS decisions to SOH estimation errors of varying magnitudes?
+Sub-questions:
+
+1. How well does a b3-style SOH estimator generalise to a cell it has not seen (Task 1)?
+2. How must the interface be built so that the estimate affects only the controller, never the simulated vehicle or the scoring of it (Task 2)?
+3. How sensitive are torque split, energy use and reward to SOH errors of a given size (Task 3)?
 
 ### 1.3 Research Objectives
 
-**O1:** Validate AI-based SOH estimation using Leave-One-Battery-Out cross-validation on NASA Li-Ion Battery Aging Dataset  
-**O2:** Design and validate a BMS-EMS interface architecture preventing estimation errors from corrupting physical battery state  
-**O3:** Quantify sensitivity of EMS torque allocation decisions to controlled SOH estimation errors (1%, 3%, 5%)  
-**O4:** Demonstrate complete end-to-end pipeline from battery data to vehicle-level energy management  
+- **O1:** Evaluate SOH estimators with leave-one-battery-out cross-validation on the NASA cells B0005, B0006, B0007 and B0018.
+- **O2:** Design and test an interface that routes the estimated SOH only to the controller's observation.
+- **O3:** Measure the change in torque split, energy and reward caused by controlled SOH errors on several driving cycles.
+- **O4:** Connect the BMS output to the EMS simulation end to end.
 
-### 1.4 Project Scope
+### 1.4 Scope
 
-**In Scope:**
-- AI-based BMS SOH estimation (Ridge, LSTM, CNN-LSTM)
-- NASA Li-Ion Battery Dataset (4 batteries, 636 cycles)
-- Dual-motor BEV powertrain simulation
-- Health-aware torque allocation
-- Offline BMS predictions (pre-generated trace)
-- Controlled sensitivity experiments
+**In scope:**
 
-**Out of Scope:**
-- Real vehicle testing (simulation-only)
-- Online BMS estimation (real-time prediction)
-- Multi-cell pack balancing
-- Battery lifetime optimization (episodes too short)
-- Trained RL policy deployment (checkpoint unavailable)
+- three SOH estimators (Ridge+PCA, LSTM, CNN-LSTM) under LOBO, plus the b3 hybrid model under LOBO;
+- a dual-motor BEV simulation that follows Wu et al. Table 1;
+- an offline BMS trace;
+- a rule-based health-aware policy;
+- 18 sensitivity episodes.
+
+**Out of scope:**
+
+- real-vehicle data;
+- online, on-board SOH estimation;
+- pack-level balancing;
+- lifetime (multi-month) simulation;
+- training the DDPG-GRU-SA agent. It is implemented and unit-tested but has not been trained.
 
 ### 1.5 Contributions
 
-This project makes three major technical contributions:
-
-**C1 (Task 1):** Rigorous Leave-One-Battery-Out validation showing LSTM achieves MAE = 0.048 (4.8%) with robust performance across all degradation levels (57%-100% SOH), while Ridge Regression fails catastrophically on severely degraded batteries.
-
-**C2 (Task 2):** Interface architecture design strictly separating SOH_true (physical dynamics) from SOH_est (controller observation), validated through 13 integration tests including SOH routing verification, sample-and-hold adapter, and matched experiments.
-
-**C3 (Task 3):** First quantitative sensitivity analysis demonstrating SOH errors (5-10% underestimation) cause measurable torque split changes (~0.1 × error) while maintaining physical SOH independence (maximum difference < 10⁻⁶ across 5 scenarios).
-
----
-
-## 2. LITERATURE REVIEW AND RESEARCH GAPS
-
-### 2.1 Battery State of Health Estimation
-
-**Traditional Approaches:**
-- Coulomb counting (ampere-hour integration)
-- Open-circuit voltage relationships  
-- Electrochemical impedance spectroscopy (EIS)
-- Kalman filter-based observers
-
-**Limitations:** Require accurate models, sensitive to parameter variations, poor generalization to unseen batteries.
-
-**AI-Based Approaches:**
-
-**Recurrent Neural Networks (RNN):**
-- LSTM and GRU capture temporal degradation patterns
-- Handle variable-length sequences
-- Learn long-term dependencies across charge/discharge cycles
-
-**Convolutional Neural Networks (CNN):**
-- Extract spatial patterns from voltage/current curves
-- Learn differential capacity (dQ/dV) features automatically
-- Effective for electrochemical feature extraction
-
-**Hybrid Architectures:**
-- CNN-LSTM: Combine spatial and temporal learning
-- CNN-TCN-LSTM-Attention: Multi-scale temporal processing
-- Attention mechanisms identify critical aging indicators
-
-**Key Challenge:** Cross-battery generalization. Models trained on specific batteries often fail on unseen batteries with different manufacturing variations, usage history, and degradation trajectories.
-
-**Validation Protocol Gap:** Many studies use in-distribution evaluation (train/test split from same batteries) rather than out-of-distribution evaluation (Leave-One-Battery-Out). This overestimates real-world performance.
-
-### 2.2 Energy Management Systems
-
-**Rule-Based Strategies:**
-- Deterministic logic (thermostat, load-following)
-- Fast execution, interpretable, guaranteed stability
-- Suboptimal performance, no adaptation
-
-**Optimization-Based Strategies:**
-- Dynamic Programming (DP): Optimal but requires future preview
-- Model Predictive Control (MPC): Near-optimal, high computational cost
-- Convex optimization: Real-time capable for specific problem structures
-
-**Reinforcement Learning (RL) Strategies:**
-- Q-learning, Actor-Critic, DDPG, SAC
-- Learn near-optimal policy from trial-and-error
-- No future preview required, adapt to conditions
-- Challenge: Training stability, sample efficiency
-
-**Health-Aware EMS:**
-
-Wu et al. (2024) proposed DDPG-GRU-SA for dual-motor BEV:
-- **State augmentation:** Include battery_SOH, motor1_SOH, motor2_SOH in state vector
-- **GRU:** Process historical state-action sequences
-- **Self-Attention:** Weight important historical patterns
-- **Assumption:** Perfect SOH knowledge (no estimation error modeling)
-
-**Gap:** Existing health-aware EMS literature assumes accurate SOH. No studies model how SOH estimation uncertainty affects EMS decisions.
-
-### 2.3 BMS-EMS Integration
-
-**Research Gaps Identified:**
-
-**G1: SOH Separation**  
-*Problem:* In simulation/control systems, how to ensure AI-estimated SOH affects controller decisions but NOT physical battery dynamics?  
-*Risk:* If estimation errors modify physical SOH, the system makes decisions based on incorrect battery capability.  
-*Literature Status:* No prior work on formal separation mechanisms.
-
-**G2: Timescale Mismatch**  
-*Problem:* BMS updates SOH every ~20 cycles (hours), EMS allocates torque at ~100 Hz (milliseconds). How to bridge this gap?  
-*Literature Status:* No prior analysis of sample-and-hold effects on EMS performance.
-
-**G3: Error Propagation**  
-*Problem:* How do ±5% SOH estimation errors propagate through interface to affect torque split, energy consumption, battery stress?  
-*Literature Status:* No quantitative sensitivity analysis found.
-
-**G4: Validation Framework**  
-*Problem:* How to design controlled experiments isolating SOH estimation error effect from initial conditions, driving cycle, and controller variations?  
-*Literature Status:* No matched experimental protocols for SOH error sensitivity.
-
-**Literature Search Conclusion:** No prior work addresses the BMS-EMS interface specifically for SOH routing, timescale adaptation, or controlled error propagation studies. This project fills these gaps.
+- **C1 — Strict test of b3-style SOH estimation.**
+  - The b3 hybrid architecture does not generalise across cells: R² is below 0 on all four held-out cells.
+  - Smaller models with training-only feature scaling do much better on three cells.
+  - All models fail on the cell with the most fade, B0006.
+  - This shows that the within-cell split in [2] overstates real-world accuracy.
+- **C2 — BMS–EMS interface with true/estimate separation.**
+  - The interface passes the estimate only to the policy's observation.
+  - An earlier version leaked the estimate into the reward and the constraints, and the fix and its effect are documented (§5.7).
+  - The lesson: in a health-aware EMS study the reward and the constraints must be evaluated on the plant's true state, or estimation error shows up as a fake performance change.
+- **C3 — Controlled sensitivity study on three cycles.**
+  - SOH errors of up to 24.7 pp shift the torque split exactly as the policy rule prescribes (Δσ = 0.1 × ΔSOH).
+  - Energy changes by at most 0.19 % and reward by at most 0.021 %.
 
 ---
 
-## 3. OVERALL SYSTEM ARCHITECTURE
+## 2. LITERATURE AND RESEARCH GAP
 
-### 3.1 Complete Pipeline Overview
+### 2.1 SOH Estimation (base paper b3)
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│          STAGE 1: BATTERY DATA & PREPROCESSING              │
-└─────────────────────────────────────────────────────────────┘
-NASA Battery Dataset (B0005, B0006, B0007, B0018)
-636 charge/discharge cycles, 556 sequences
-        │
-        ├─→ Savitzky-Golay Smoothing (window=15, poly=3)
-        ├─→ Voltage Interpolation (2.5-4.2V, 300 points)
-        ├─→ Electrochemical Features (dQ/dV, dV/dQ, dI/dV)
-        └─→ Sequence Construction (20 cycles × 3 channels × 300)
+Rahman et al. [2] estimate SOH with a 1D-CNN → TCN → LSTM → additive-attention network.
 
-┌─────────────────────────────────────────────────────────────┐
-│         STAGE 2: BMS MODEL TRAINING (TASK 1)                │
-└─────────────────────────────────────────────────────────────┘
-Leave-One-Battery-Out Cross-Validation
-        │
-        ├─→ Ridge Regression (PCA + Linear)
-        ├─→ LSTM Baseline (Temporal RNN)
-        └─→ CNN-LSTM (Spatial-Temporal Hybrid)
-        │
-Evaluation: MAE, RMSE, R² per battery
-        │
-Selection: LSTM (MAE=0.048, robust, no failures)
+- **Input features:** differential capacity (dQ/dV), differential voltage (dV/dQ) and differential current (dI/dV).
+- **Preprocessing:** Savitzky–Golay smoothing (window 15, order 3), then interpolation onto a 300-point voltage grid between 2.5 and 4.2 V.
+- **Reported results:** R² = 0.983, RMSE = 0.021, 0.35 M parameters and 0.63 mJ per inference.
 
-┌─────────────────────────────────────────────────────────────┐
-│       STAGE 3: BMS TRACE GENERATION (TASK 2)                │
-└─────────────────────────────────────────────────────────────┘
-Trained Model → Offline Prediction → Timestamped Trace
-        │
-556 SOH Predictions over 11,100 Hours (20-hour intervals)
-        │
-Saved to: data/bms_soh_trace.npz
-{time_seconds, soh_predicted, soh_true}
+Three things limit how far these numbers transfer:
 
-┌─────────────────────────────────────────────────────────────┐
-│          STAGE 4: EMS SIMULATION (TASK 2)                   │
-└─────────────────────────────────────────────────────────────┘
-Dual-Motor BEV Plant Model
-├── Battery: SOC, Voltage, Current (uses SOH_true)
-├── Motor 1: Torque, Efficiency, SOH (uses Motor1_SOH_true)
-├── Motor 2: Torque, Efficiency, SOH (uses Motor2_SOH_true)
-└── Vehicle: Velocity, Acceleration
+- **The evaluation split.** The paper uses a "5-fold stratified cycle segmentation", so cycles from the same cell appear in both training and test. Neighbouring cycles of one cell are highly correlated, so this split rewards interpolation along a cell's own ageing curve rather than generalisation to a new cell.
+- **Inconsistent numbers.** The RMSE is quoted as 0.021, 0.007 and 0.0061 in different places, and the list of NASA cells changes between sections (B0005–B0008 vs B0018).
+- **Unrelated material.** Several tables (3, 6–8) concern EV charging-schedule optimisation rather than SOH.
 
-BMS Health Interface (Routing Layer)
-├── Mode: TRUE_PHYSICAL  → routes SOH_true to EMS
-└── Mode: BMS_ESTIMATED  → routes SOH_est to EMS
+We therefore treat [2] as the source of the feature pipeline and architecture, not as a performance benchmark.
 
-SOH Trace Adapter (Sample-and-Hold)
-├── Loads bms_soh_trace.npz at t=0
-└── get_soh_at_time(t) → Most recent BMS prediction
+### 2.2 Health-Aware EMS (base paper b1)
 
-Health-Aware Policy
-Input:  state = [velocity, torque, SOC, battery_SOH, m1_SOH, m2_SOH]
-Output: sigma_tor = 0.5 + 0.1 × (1 - battery_SOH)
+Wu et al. [1] propose DDPG-GRU-SA for a dual-motor BEV.
 
-┌─────────────────────────────────────────────────────────────┐
-│      STAGE 5: SENSITIVITY EXPERIMENTS (TASK 3)              │
-└─────────────────────────────────────────────────────────────┘
-5 Scenarios (Identical Initial Conditions)
-├── TRUE_SOH:        EMS sees SOH_true (baseline)
-├── BMS_EST_SOH:        EMS sees BMS predictions
-├── BIAS_1PP:        EMS sees BMS - 1%
-├── BIAS_3PP:        EMS sees BMS - 3%
-└── BIAS_5PP:        EMS sees BMS - 5%
+- **State:** [v, T_d, SOC, SOH_bat, SOH_M1, SOH_M2].
+- **Action:** the torque-split coefficient σ_tor.
+- **Reward:** r = 1 / (K₁ΔSOC + K₂ΔSOH_bat + K₃ΔSOH_M1 + K₄ΔSOH_M2 + K₅), with K = (1, 100, 1000, 1000, 0.001).
+- **Ageing models:**
+  - battery: Arrhenius energy throughput with Ea = 31 700 − 370.3·c and z = 0.55;
+  - motors: cumulative loss ratio, SOH_mot = 1 − CLR.
+- **Training and test cycles:** trained on WLTC + NEDC; tested on UDDS, HWFET, CLTC-P, FTP75 and one real-world cycle.
+- **Results:** 96.9 % of dynamic programming's energy result, 96.8 % of its battery ageing result and 97.8 % of its motor ageing result.
+- **The assumption we test:** the paper takes the SOH values in the state as exact.
 
-Physical Battery Always Uses SOH_true (All Scenarios)
+### 2.3 Gap Addressed
 
-Metrics: Reward, SOC, Sigma_tor, Current, Final SOH
+[1] assumes perfect SOH, and [2] evaluates the estimator in isolation. Neither asks what the EMS does when it is given an imperfect estimate, or how the simulation must be built so that this question is answered correctly. We address:
 
-┌─────────────────────────────────────────────────────────────┐
-│          STAGE 6: ANALYSIS & VALIDATION                     │
-└─────────────────────────────────────────────────────────────┘
-✓ Physical SOH Independence Verification
-✓ Policy Response Quantification (Torque vs SOH Error)
-✓ Energy Impact Assessment
-✓ Safety Validation (Constraint Violations)
-```
+- **G1: Separation.** The estimate must reach the controller but must not change the plant, the reward or the constraint checks.
+- **G2: Timescale.** The BMS updates SOH every few cycles (hours), but the EMS acts every second.
+- **G3: Error propagation.** How large is the effect of a given SOH error on torque split, energy and reward?
 
-### 3.2 Key Design Principles
-
-**Principle 1: Strict SOH Separation**
-```
-SOH_true  → Physical battery (voltage, resistance, capacity, aging)
-SOH_est   → EMS controller (observation, decisions)
-NEVER MIX → Prevents AI errors from corrupting battery physics
-```
-
-**Principle 2: Out-of-Distribution Validation**
-```
-Leave-One-Battery-Out Cross-Validation
-Fold 1: Train {B0006, B0007, B0018}, Test {B0005}
-Fold 2: Train {B0005, B0007, B0018}, Test {B0006}
-Fold 3: Train {B0005, B0006, B0018}, Test {B0007}
-Fold 4: Train {B0005, B0006, B0007}, Test {B0018}
-Tests cross-battery generalization, not memorization
-```
-
-**Principle 3: Matched Experimental Conditions**
-All SOH error scenarios use identical:
-- Initial SOC: 0.60 (60%)
-- Initial Physical SOH: 1.00 (100%)
-- Driving Cycle: UDDS (1,369 seconds)
-- Vehicle: 1,635 kg, ~18.4 kWh pack (72 Ah × 255.5 V)
-- Timestep: 1.0 second
-
-**Principle 4: Deterministic Policy for Isolation**
-```python
-sigma_tor = 0.50 + 0.10 × (1.0 - battery_SOH)
-```
-Isolates SOH effect without RL training variance, enables controlled comparison.
+We do not claim that no earlier work exists on any of these points. The literature survey for this project was limited to the two base papers and standard references.
 
 ---
 
-## 4. TASK 1: BMS SOH ESTIMATION AND VALIDATION
+## 3. SYSTEM ARCHITECTURE
+
+### 3.1 Pipeline
+
+```
+STAGE 1  NASA cells B0005, B0006, B0007, B0018
+         → Savitzky–Golay (15, 3) → 300-point grid 2.5–4.2 V
+         → features [dQ/dV, dV/dQ, dI/dV] per cycle
+         → windows of 20 cycles: tensor (556, 20, 3, 300)
+
+STAGE 2  Task 1 — leave-one-battery-out evaluation
+         Ridge+PCA, LSTM, CNN-LSTM (seeds 42, 123) + b3 hybrid
+
+STAGE 3  Task 2 — BMS trace
+         hybrid model checkpoint (best_model.pt) → 556 SOH estimates
+         → data/bms_soh_trace.npz (samples 72 000 s apart)
+
+STAGE 4  Task 2 — EMS simulation (Wu et al. vehicle)
+         Plant: battery (2-RC), 2 motors, longitudinal dynamics, ageing — TRUE SOH
+         BMSHealthInterface: TRUE_PHYSICAL | BMS_ESTIMATED → policy observation only
+         SOHTraceAdapter: sample-and-hold lookup in the trace
+         Reward (Wu) and constraints: TRUE SOH
+         Policy: σ_tor = 0.5 + 0.1·(1 − SOH_observed)
+
+STAGE 5  Task 3 — 6 scenarios × 3 cycles = 18 episodes
+```
+
+### 3.2 Design Principles
+
+1. **Separation.** SOH_true drives the plant, the reward and the constraints. SOH_est is used only in the policy's observation.
+2. **Out-of-distribution testing.** Every Task 1 number is measured on a held-out cell.
+3. **Matched conditions.**
+   - Every scenario of a cycle starts from the same state: SOC 0.60, true SOH 1.00, the same cycle and the same 1 s step.
+   - Only the SOH value the policy sees differs between scenarios.
+4. **A deterministic policy.** The rule σ_tor = 0.5 + 0.1·(1 − SOH) removes training noise, so every difference between scenarios is caused by the SOH input. The price is that the policy's sensitivity is fixed by hand (see §6.6 and §9).
+
+---
+
+## 4. TASK 1: BMS SOH ESTIMATION
 
 ### 4.1 Objective
 
-Establish a robust, validated baseline for Battery State of Health (SOH) estimation using AI models on the NASA Li-Ion Battery Aging Dataset. Select the most reliable estimator for BMS-EMS integration based on cross-battery generalization performance.
+Measure how accurately SOH can be estimated on a battery that the estimator has never seen. Then decide which estimator should feed the EMS.
 
 ### 4.2 Dataset
 
-**NASA Li-Ion Battery Aging Dataset**
+The data are NASA PCoE ageing tests of 18650 LiCoO₂ cells (2 Ah nominal), cycled at room temperature [3]. SOH = discharge capacity / first-cycle capacity of the same cell. Each sample is a 20-cycle window labelled with the SOH of its last cycle.
 
-| Battery | Total Cycles | Sequences | SOH Range | Final SOH | Degradation | Chemistry |
-|---------|--------------|-----------|-----------|-----------|-------------|-----------|
-| B0005 | 168 | 148 | 0.694-1.000 | 69.4% | Moderate | LiCoO₂ |
-| B0006 | 168 | 148 | 0.567-1.000 | **56.7%** | **Severe** | LiCoO₂ |
-| B0007 | 168 | 148 | 0.741-1.000 | 74.1% | Mild | LiCoO₂ |
-| B0018 | 132 | 112 | 0.723-1.000 | 72.3% | Moderate | LiCoO₂ |
-| **Total** | **636** | **556** | **0.567-1.000** | - | - | - |
+| Cell | Windows | SOH at first window | SOH at last window | Minimum SOH | Discharge cut-off |
+|---|---|---|---|---|---|
+| B0005 | 148 | 0.995 | 0.714 | 0.693 | 2.7 V |
+| B0006 | 148 | 0.962 | 0.583 | **0.567** | 2.5 V |
+| B0007 | 148 | 0.995 | 0.757 | 0.741 | 2.2 V |
+| B0018 | 112 | 0.933 | 0.723 | 0.723 | 2.5 V |
+| **Total** | **556** | | | | |
 
-**Key Characteristics:**
-- All batteries: 2 Ah nominal capacity, constant-current lab cycling
-- Test protocol: Charge at 1.5A to 4.2V, discharge at 2A to 2.7V  
-- SOH = current_capacity / initial_capacity
-- **B0006** is the most degraded (critical robustness test)
-- **B0007** has mildest degradation (74.1% final SOH)
+B0006 fades the most and ends far below the other three cells. In a LOBO fold, its late-life SOH values therefore lie outside the range seen in training.
 
-### 4.3 Preprocessing Pipeline
+### 4.3 Preprocessing (`bms_gtr/src/features/electrochemical.py`)
 
-**Step 1: Signal Smoothing**
-```python
-savgol_filter(signal, window=15, polyorder=3)
-```
-- Reduces measurement noise while preserving curve shape
-- Applied to voltage and current signals
+1. **Smoothing.** Savitzky–Golay filter on voltage and current (window 15, order 3).
+2. **Capacity.** Q = Σ I·dt / 3600.
+3. **Interpolation.** Each cycle is interpolated onto `linspace(2.5, 4.2, 300)` using `interp1d(..., fill_value="extrapolate")`.
+   - For cells whose discharge stops above 2.5 V (B0005 at 2.7 V), the lowest grid points are **extrapolated**, not measured.
+   - The code computes a validity mask for this but does not use it (see §9.1).
+4. **Features.** `np.gradient` gives dQ/dV, dV/dQ and dI/dV, stacked as 3 × 300 per cycle. dV/dQ reaches very large values (about 4.4 × 10⁴ V/Ah) where the capacity curve is flat.
+5. **Windows.** 20 consecutive cycles with step 1, giving a (556, 20, 3, 300) tensor.
+6. **Scaling (evaluation v2).** Each feature channel is standardised with a `StandardScaler` fitted on the training cells only. This step makes the biggest difference to the results in §4.6 (see §4.7).
 
-**Step 2: Voltage-Domain Interpolation**
-- **Target grid:** 2.5V to 4.2V, 300 evenly-spaced points
-- **Method:** Linear interpolation (scipy.interpolate.interp1d)
-- **Purpose:** Align cycles with different sampling rates onto common grid
+### 4.4 Models (`bms_gtr/scripts/validated_evaluation_v2.py`)
 
-**Step 3: Electrochemical Feature Extraction**
+| Model | Structure | Trainable parameters |
+|---|---|---|
+| Ridge+PCA | flatten 18 000 → StandardScaler → PCA(100) → Ridge, α ∈ {0.01, 0.1, 1, 10, 100} | ≈ 100 weights (after PCA) |
+| LSTM | per-cycle flatten (900) → Linear 128 + ReLU + Dropout 0.2 → LSTM 64 → 32 → 1 (sigmoid) | **167 105** |
+| CNN-LSTM | per-cycle Conv1D 3→32→64 (k = 5, BatchNorm) + adaptive pooling → LSTM 64 → 32 → 1 (sigmoid) | **46 401** |
+| b3 hybrid (`src/models/hybrid_model.py`) | per-cycle CNN → TCN (dilations 1, 2, 4, 8) → LSTM 64 → additive attention → 64 → 32 → 1 | 150 465 |
 
-Three differential features (computed via np.gradient):
+The neural models were trained with Adam (lr 1e-3), batch size 64, at most 200 epochs, early stopping with patience 20, gradient clipping at 5.0, MSE loss and ReduceLROnPlateau (factor 0.5, patience 5).
 
-| Feature | Formula | Physical Meaning |
-|---------|---------|------------------|
-| **dQ/dV** | ∂Q/∂V | Differential capacity (phase transitions) |
-| **dV/dQ** | ∂V/∂Q | Differential voltage (thermodynamic changes) |
-| **dI/dV** | ∂I/∂V | Differential current (resistance growth) |
-
-**Output:** `(3, 300)` feature array per cycle
-
-**Step 4: Sequence Construction**
-- **Window:** 20 consecutive cycles
-- **Purpose:** Capture temporal evolution of degradation
-- **Final tensor:** `(556, 20, 3, 300)`
-
-### 4.4 Model Architectures
-
-**A. Ridge Regression**
-
-```
-Input: (batch, 20, 3, 300)
-  ↓
-Flatten → (batch, 18000)
-  ↓
-PCA → (batch, 100)  [dimensionality reduction]
-  ↓
-Ridge Linear Regression (L2 regularization, α ∈ {0.01, 0.1, 1, 10, 100})
-  ↓
-Output: SOH ∈ [0, 1]
-```
-
-**Parameters:** ~100 (linear weights after PCA)  
-**Best α (Seed 42):** 100.0 for all batteries  
-**PCA Variance Retained:** 65.3-69.3% depending on battery
-
-**B. LSTM Baseline**
-
-```
-Input: (batch, 20, 3×300)
-  ↓
-Per-cycle flatten → (batch, 20, 900)
-  ↓
-Linear projection: 900 → 128
-  ↓
-ReLU + Dropout(0.2)
-  ↓
-LSTM: 128 → 64 (single layer)
-  ↓
-Final timestep extraction
-  ↓
-FC layers: 64 → 32 → 1
-  ↓
-Sigmoid → SOH ∈ [0, 1]
-```
-
-**Parameters:** ~300K trainable  
-**Rationale:** Captures temporal dependencies across 20-cycle windows
-
-**C. CNN-LSTM**
-
-```
-Input: (batch, 20, 3, 300)  [preserves spatial structure]
-  ↓
-Per-cycle CNN:
-  Conv1D(3→32, kernel=5) + BN + ReLU
-  Conv1D(32→64, kernel=5) + BN + ReLU
-  AdaptiveAvgPool → (batch, 20, 64)
-  ↓
-LSTM: 64 → 64 (single layer)
-  ↓
-Final timestep extraction
-  ↓
-FC layers: 64 → 32 → 1
-  ↓
-Sigmoid → SOH ∈ [0, 1]
-```
-
-**Parameters:** ~400K trainable  
-**Rationale:** CNN extracts spatial patterns from electrochemical curves, LSTM models temporal evolution
-
-**Training Configuration:**
-
-| Parameter | Value |
-|-----------|-------|
-| Optimizer | Adam |
-| Learning Rate | 0.001 |
-| Batch Size | 64 |
-| Max Epochs | 200 |
-| Early Stopping | 20 epochs patience |
-| Gradient Clipping | 5.0 |
-| Loss Function | MSE |
-| LR Scheduler | ReduceLROnPlateau (factor=0.5, patience=5) |
+For Ridge, the best α was 100 on every fold. That is the edge of the search grid, so the true optimum may be larger.
 
 ### 4.5 Evaluation Protocol
 
-**Leave-One-Battery-Out (LOBO) Cross-Validation:**
-
-```
-Fold 1: Train {B0006, B0007, B0018}, Test {B0005}
-Fold 2: Train {B0005, B0007, B0018}, Test {B0006}
-Fold 3: Train {B0005, B0006, B0018}, Test {B0007}
-Fold 4: Train {B0005, B0006, B0007}, Test {B0018}
-```
-
-**Inner Validation Split:**
-- 80% training batteries → training set
-- 20% training batteries → validation set (early stopping, hyperparameter tuning)
-- **Test battery completely excluded** from training/validation
-
-**Critical Safeguards:**
-✅ No test battery data enters training or validation  
-✅ Normalization fitted only on training data  
-✅ No temporal leakage (sequences don't span batteries)  
-✅ Same splits across all models for fair comparison
-
-**Metrics:**
-- **MAE (Mean Absolute Error):** Average |prediction - actual|
-- **RMSE (Root Mean Square Error):** √(mean((prediction - actual)²))
-- **R² (Coefficient of Determination):** 1 - SS_residual/SS_total
+- **Leave-one-battery-out.** Four folds. Each fold trains on three cells and tests on the fourth.
+- **Inner split.** Inside the three training cells, windows are split 80/20 at random for early stopping. Overlapping windows of the same cell therefore sit on both sides of this split, so validation loss is optimistic. This affects only early stopping, never the held-out test cell.
+- **Scaling.** Scalers and PCA are fitted on training data only.
+- **Seeds.** Seeds 42 and 123 were run. Of the planned 24 runs, 23 completed; seed 123 / B0018 / CNN-LSTM is missing.
+- **Metrics.** MAE, RMSE, R² and bias (mean of prediction − truth), all on the held-out cell.
 
 ### 4.6 Results
 
-**A. Overall Model Performance**
+**Fig. 1** (`../figures/fig01_task1_lobo_per_cell.png`) shows MAE and R² per held-out cell. **Fig. 2** (`../figures/fig02_task1_lobo_predictions.png`) shows the predicted curves.
 
-| Model | MAE (Mean ± Std) | RMSE (Mean ± Std) | R² (Mean ± Std) | n |
-|-------|------------------|-------------------|-----------------|---|
-| **Ridge*** | **0.037 ± 0.027** | **0.063 ± 0.050** | **-0.38 ± 1.78** | 6 |
-| **LSTM** | **0.048 ± 0.040** | **0.066 ± 0.055** | **0.28 ± 0.94** | 8 |
-| **CNN-LSTM** | **0.049 ± 0.048** | **0.071 ± 0.069** | **0.06 ± 1.26** | 7 |
+**A. Per held-out cell (mean of seeds 42 and 123)**
 
-***Ridge B0006 excluded from statistics due to catastrophic failure (MAE = 1.404, R² = -1062.7, predictions up to 14.9)**
+| Test cell | Model | MAE | RMSE | R² | Bias (pp) |
+|---|---|---|---|---|---|
+| B0005 | Ridge+PCA | 0.024 | 0.043 | 0.79 | −0.4 |
+| B0005 | LSTM | 0.031 | 0.041 | 0.81 | +0.4 |
+| B0005 | CNN-LSTM | **0.022** | **0.027** | **0.92** | −1.1 |
+| B0006 | Ridge+PCA | 1.42 | 3.47 | −1092 | +139.7 |
+| B0006 | LSTM | **0.116** | **0.161** | **−1.36** | **+11.2** |
+| B0006 | CNN-LSTM | 0.124 | 0.179 | −1.92 | +12.2 |
+| B0007 | Ridge+PCA | **0.013** | **0.015** | **0.96** | +0.8 |
+| B0007 | LSTM | 0.025 | 0.031 | 0.84 | +1.3 |
+| B0007 | CNN-LSTM | 0.015 | 0.021 | 0.93 | −1.1 |
+| B0018 | Ridge+PCA | 0.075 | 0.132 | −2.90 | −4.1 |
+| B0018 | LSTM | **0.020** | **0.029** | **0.81** | −0.2 |
+| B0018 | CNN-LSTM | 0.021 | 0.045 | 0.55 | −1.6 |
 
-**Key Observations:**
-1. Ridge achieves **lowest MAE (0.037)** when successful
-2. LSTM has **best R² (0.28)** indicating meaningful predictions
-3. High standard deviations reflect significant battery-to-battery variation
-4. CNN-LSTM shows **no improvement** over LSTM (0.049 vs 0.048 MAE)
+*The B0018 CNN-LSTM entry uses seed 42 only.*
 
-**B. Per-Battery Performance (Seed 42)**
+**B. Overall (mean over runs)**
 
-**Battery B0005 (Final SOH: 69.4%)**
+| Model | Runs | MAE | RMSE | R² | MAE without B0006 | R² without B0006 | Cells with R² < 0 |
+|---|---|---|---|---|---|---|---|
+| Ridge+PCA* | 6 | 0.037 | 0.063 | −0.38 | 0.037 | −0.38 | B0006, B0018 |
+| LSTM | 8 | 0.048 | 0.066 | 0.28 | 0.026 | 0.82 | B0006 |
+| CNN-LSTM | 7 | 0.049 | 0.071 | 0.06 | **0.019** | **0.85** | B0006 |
 
-| Model | MAE | RMSE | R² |
-|-------|-----|------|-----|
-| Ridge | **0.023** | **0.036** | **0.856** |
-| LSTM | 0.033 | 0.043 | 0.794 |
-| CNN-LSTM | 0.025 | 0.033 | 0.802 |
+\* Ridge on B0006 is left out of the Ridge row. Its predictions reach 14.9 (a physically impossible SOH), giving MAE 1.42.
 
-**Winner:** Ridge (excellent performance on moderate degradation)
+**C. The b3 hybrid under the same LOBO split.** This model ran in the earlier pipeline, which had no feature scaling. See **Fig. 3** (`../figures/fig03_b3_hybrid_lobo_vs_paper.png`).
 
-**Battery B0006 (Final SOH: 56.7% - Most Degraded)**
+| Test cell | MAE | RMSE | R² |
+|---|---|---|---|
+| B0005 | 0.097 | 0.125 | −0.74 |
+| B0006 | 0.094 | 0.110 | −0.09 |
+| B0007 | 0.062 | 0.079 | −0.04 |
+| B0018 | 0.093 | 0.101 | −1.32 |
+| **Mean** | **0.087** | **0.104** | **−0.55** |
 
-| Model | MAE | RMSE | R² | Prediction Range |
-|-------|-----|------|-----|------------------|
-| Ridge | **1.404** | **3.425** | **-1062.7** | **0.62 to 14.9** |
-| LSTM | 0.056 | 0.078 | 0.085 | 0.79 to 0.98 |
-| CNN-LSTM | **0.045** | **0.065** | **0.577** | 0.59 to 0.97 |
+In the same earlier pipeline, an ablation run under the same 4-fold LOBO split gave these mean R² values: CNN only −0.16, CNN-LSTM +0.26, CNN-TCN-LSTM −0.40, full model −0.52. Adding the TCN and attention blocks made the result worse, not better.
 
-**Winner:** CNN-LSTM (robust on severe degradation)  
-**Critical Finding:** Ridge predicts SOH values up to **14.9** (physically impossible)
+### 4.7 Discussion
 
-**Battery B0007 (Final SOH: 74.1% - Mildest Degradation)**
+1. **No model generalises to B0006.**
+   - Both neural models track B0006 until about window 70 (SOH ≈ 0.71), which is close to the lowest SOH in the training cells (0.69, B0005).
+   - Beyond that point they jump back up and over-predict by as much as 0.35–0.41 (Fig. 2).
+   - This is extrapolation failure: the models have never seen the late-life feature patterns of B0006.
+   - Over-estimating SOH is the unsafe direction for a BMS, because the vehicle would believe the battery is healthier than it is.
+2. **Ridge fails worst.** Linear extrapolation of the PCA scores produces predictions above 14 on B0006 and R² = −2.9 on B0018.
+3. **Feature scaling matters more than architecture.**
+   - The same LSTM gave R² < 0 on three of four cells in the earlier unscaled pipeline (mean MAE 0.083), against R² ≈ 0.8 on three cells after scaling.
+   - The raw dV/dQ channel spans several orders of magnitude, and without scaling it dominates the input.
+4. **A smaller model is enough.** The 46 k-parameter CNN-LSTM is the most accurate model on B0005 and B0007 and close to best on B0018. It has about a quarter of the LSTM's parameters and about a third of the hybrid's.
+5. **The b3 result does not transfer to an unseen cell.** The hybrid's R² falls from the reported 0.983 to between −1.32 and −0.04. The gap is consistent with the within-cell split used in [2].
 
-| Model | MAE | RMSE | R² |
-|-------|-----|------|-----|
-| Ridge | **0.015** | **0.017** | **0.953** |
-| LSTM | 0.019 | 0.025 | 0.885 |
-| CNN-LSTM | 0.034 | 0.042 | 0.743 |
+### 4.8 Experiment Completion
 
-**Winner:** Ridge (outstanding performance on mild degradation)
+- **Seed 42:** 12 of 12 runs.
+- **Seed 123:** 11 of 12 runs (CNN-LSTM on B0018 is missing).
+- **Total:** 23 of 24 planned runs.
 
-**Battery B0018 (Final SOH: 72.3%)**
+The earlier plan of 5 seeds (60 runs) was not carried out. With 2 seeds, the spread between seeds is small next to the spread between cells (e.g. LSTM on B0006: MAE 0.114 and 0.118 for the two seeds). The cell-level conclusions are therefore stable, but confidence intervals are not reported.
 
-| Model | MAE | RMSE | R² |
-|-------|-----|------|-----|
-| Ridge | 0.075 | 0.133 | -3.010 |
-| LSTM | **0.022** | **0.028** | **0.909** |
-| CNN-LSTM | 0.022 | 0.028 | 0.914 |
+### 4.9 Model Choice for the EMS
 
-**Winner:** Tie between LSTM and CNN-LSTM
+- **No estimator is safe on all four cells**, because all of them over-estimate B0006 by about 12 pp.
+- **Among the neural models:**
+  - CNN-LSTM is the most accurate on B0005 and B0007, and the smallest.
+  - LSTM is better on B0018 and fails slightly less badly on B0006 (R² −1.36 vs −1.92).
+- **The Task 2/3 trace came from neither of them.** It was generated earlier with the b3 hybrid checkpoint `best_model.pt` (§5.4).
+  - That checkpoint was trained on a random 80/20 split of all four cells, so the trace is in-sample.
+  - The trace does not represent the held-out accuracy measured here.
+- **Next step (listed in §10):** regenerate the trace from the held-out LOBO predictions, e.g. CNN-LSTM with B0006 held out, so the EMS receives a realistic, out-of-sample and over-estimating SOH.
 
-### 4.7 Cross-Battery Generalization Analysis
+### 4.10 Key Findings
 
-**Pattern Identified:** Ridge Regression excels on mildly/moderately degraded batteries (B0005: MAE=0.023, B0007: MAE=0.015) but **fails catastrophically on severely degraded B0006** (MAE=1.404).
-
-**Degradation Level vs Performance:**
-
-| SOH Range | Degradation Phase | Batteries | LSTM MAE | CNN-LSTM MAE | Ridge Success |
-|-----------|-------------------|-----------|----------|--------------|---------------|
-| 85-100% | Early Life | All (early) | 0.025 | 0.027 | ✅ Yes |
-| 70-85% | Mid Life | B0005, B0007, B0018 | 0.025 | 0.027 | ✅ Yes |
-| **50-70%** | **Late Life** | **B0006** | **0.056** | **0.045** | **❌ No** |
-
-**Root Cause of Ridge B0006 Failure:**
-
-1. **Feature variance explosion:** B0006 has highest feature variance (std = 184.7, range: -22847 to 9124)
-2. **PCA insufficiency:** Retains only 66.1% variance (loses critical late-life information)
-3. **Linear extrapolation failure:** Ridge extrapolates wildly outside training distribution
-
-**Evidence from Raw Data:**
-- Last 40 predictions range from 0.96 to **14.9**
-- Example: Cycle 155: predicted=14.601, actual=0.580 (error=14.021)
-- R² = -1062.7 means model is 1000× worse than predicting mean
-
-**Neural Networks Maintain Acceptable Performance Across Full Range (57%-100% SOH)**
-
-### 4.8 Experiment Completion Status
-
-**Total:** 23 / 60 planned experiments (38%)
-
-**Seed 42:** 12/12 complete ✅  
-- Ridge: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ✅  
-- LSTM: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ✅  
-- CNN-LSTM: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ✅
-
-**Seed 123:** 11/12 partial ⚠️  
-- Ridge: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ✅  
-- LSTM: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ✅  
-- CNN-LSTM: B0005 ✅, B0006 ✅, B0007 ✅, B0018 ❌
-
-**Seeds 456, 789, 1024:** Not started ❌
-
-**Decision:** Proceed with Seed 42 (complete) + partial Seed 123 for defensible baseline evaluation. Patterns are consistent across completed seeds (Ridge failure, LSTM robustness).
-
-### 4.9 Model Selection for BMS-EMS Integration
-
-**Selected Model: LSTM Baseline**
-
-**Rationale:**
-
-✅ **Robustness:** Consistent MAE = 0.022-0.056 across all 4 batteries  
-✅ **No Catastrophic Failures:** Works on severely degraded batteries (B0006: MAE = 0.056)  
-✅ **Positive R²:** 0.28 overall indicates meaningful predictions  
-✅ **Acceptable Accuracy:** MAE ~0.048 (±4.8% SOH error)  
-✅ **Deployment Safety:** Reliable across full degradation range (57%-100% SOH)
-
-**NOT Recommended:**
-
-❌ **CNN-LSTM:** No improvement over LSTM (MAE 0.049 vs 0.048) despite higher complexity (~400K vs ~300K parameters)  
-❌ **Ridge:** Catastrophic B0006 failure makes it unreliable for real-world deployment despite excellent performance on 3/4 batteries
-
-**Expected Performance for Task 2:** ±4.8% SOH estimation uncertainty
-
-### 4.10 Task 1 Key Findings
-
-1. **Cross-battery generalization remains challenging** even for neural networks (R² = 0.28)
-2. **Linear models fail on severe degradation** due to nonlinear aging mechanisms
-3. **More complexity ≠ better generalization** (CNN-LSTM no better than LSTM)
-4. **Late-life SOH estimation has higher error** for all models
-5. **Leave-One-Battery-Out validation is critical** (reveals failures hidden by in-distribution splits)
+1. Under leave-one-battery-out, cross-cell SOH estimation works on three cells (MAE 0.013–0.031) and fails on the most-faded cell. On B0006 the error is about 12 pp and over-estimates SOH.
+2. The b3 architecture does not reproduce its reported accuracy on an unseen cell (mean R² −0.55).
+3. Training-only feature scaling matters more than model complexity.
+4. Evaluation on a cell the model has not seen is essential: the within-cell split hides the B0006 failure.
 
 ---
 
-## 5. TASK 2: BMS-EMS INTEGRATION
+## 5. TASK 2: BMS–EMS INTEGRATION
 
 ### 5.1 Objective
 
-Design and validate a BMS-EMS interface architecture that:
-1. Routes AI-estimated SOH to EMS controller for decisions
-2. Maintains strict separation between SOH_true (physical dynamics) and SOH_est (controller observation)
-3. Prevents AI estimation errors from corrupting physical battery state
-4. Bridges BMS timescale (20-hour updates) to EMS timescale (1-second decisions)
+Connect the BMS output to the EMS so that the estimated SOH changes **only the controller's input**. The plant, the reward and the constraints must keep using the true SOH.
 
-### 5.2 Dual-Motor BEV Architecture
+### 5.2 Vehicle and Plant (following Wu et al. Table 1)
 
-**Vehicle Configuration:**
-- **Type:** Dual-motor Battery Electric Vehicle (BEV)
-- **Battery:** 72 Ah × 255.5 V ≈ 18.4 kWh pack (2-RC equivalent-circuit model)
-- **Motors:** Two independent electric motors
-- **Vehicle Mass:** 1,635 kg (Cd 0.25, A 2.16 m², f 0.016; Wu et al. Table 1)
-- **Control Variable:** Torque split ratio (sigma_tor) between motors
+| Item | Value |
+|---|---|
+| Vehicle mass | 1 635 kg |
+| Drag coefficient / frontal area | 0.25 / 2.16 m² |
+| Rolling resistance / wheel radius | 0.016 / 0.325 m |
+| Battery pack | 72 Ah × 255.5 V ≈ 18.4 kWh, 2-RC equivalent circuit |
+| Motors | two motors with efficiency maps; torque split σ_tor ∈ [0, 1] |
+| Battery ageing | Arrhenius energy throughput (Ea = 31 700 − 370.3·c, z = 0.55) |
+| Motor ageing | cumulative loss ratio, SOH = 1 − CLR |
+| Constraints | 0.2 ≤ SOC ≤ 0.9; battery and motor SOH ≥ 0.8 |
+| Reward | Wu reward, K = (1, 100, 1000, 1000, 0.001) |
+| State / action | [v, T_wheel, SOC, SOH_bat, SOH_M1, SOH_M2] / σ_tor |
 
-**Plant Model Components:**
+**Pack size caveat.** The b1 paper also quotes a battery energy of 128 kWh, which cannot be reconciled with 72 Ah × 255.5 V. The simulator uses the 72 Ah / 255.5 V / 0.0031 Ω values that Wu et al. publish in *Applied Energy* 376 (2024) 124306, and records the 128 kWh figure as a provenance caveat (`battery_model.py` docstring). All Task 3 numbers are therefore specific to this 18.4 kWh pack. A larger pack would change SOC swings, currents and losses, so we do not claim the absolute values carry over.
 
-**A. Battery Electrical Model**
-```
-State variables: SOC, polarization voltages
-Physical parameters: Capacity, resistance, OCV (all functions of SOH_true)
-Dynamics: SOC update from current integration
-```
+The paper's own driving data (Fig. 4c of [1]) was digitised for one cycle; see `ems_yash/hev-rl-project/DATASET_PROVENANCE.md`. The standard cycles are taken from public definitions.
 
-**B. Motor Models**
-```
-Motor 1 & Motor 2 (independent):
-  - Efficiency maps: η(torque, speed, SOH)
-  - Torque limits: T_max(speed, SOH)
-  - Power calculation: P = T × ω / η
-```
-
-**C. Vehicle Dynamics**
-```
-Longitudinal motion: F_total = F_traction - F_resistance
-Acceleration: a = F_total / m
-Velocity update: v(t+1) = v(t) + a × dt
-```
-
-**D. Health Degradation Model**
-```
-Battery SOH: Energy-throughput aging model
-Motor SOH: Cumulative-loss-ratio model
-Updated every timestep based on stress (current, power)
-```
-
-**EMS State Space (6D):**
-```
-state = [velocity, wheel_torque, SOC, battery_soh, motor1_soh, motor2_soh]
-```
-
-**EMS Action Space (1D):**
-```
-action = sigma_tor ∈ [0, 1]  (normalized torque split)
-```
-
-### 5.3 BMS-EMS Interface Design
-
-**Three-Layer Architecture:**
+### 5.3 Interface Design (`ems_yash/hev-rl-project/src/bms_interface/`)
 
 ```
-┌──────────────────────────────────────────────────────┐
-│          Layer 1: Physical Health Model              │
-│  (True battery/motor SOH from physics-based aging)   │
-└──────────────────┬───────────────────────────────────┘
-                   │ SOH_true (never modified)
-                   ▼
-┌──────────────────────────────────────────────────────┐
-│          Layer 2: BMS Health Interface               │
-│         (SOH routing layer, not physics)             │
-│  ┌──────────────────────────────────────────────┐   │
-│  │  Mode: TRUE_PHYSICAL                         │   │
-│  │    → Return SOH_true to EMS                  │   │
-│  │                                              │   │
-│  │  Mode: BMS_ESTIMATED                         │   │
-│  │    → Return SOH_est from BMS trace to EMS    │   │
-│  └──────────────────────────────────────────────┘   │
-└──────────────────┬───────────────────────────────────┘
-                   │ SOH_est or SOH_true (controller obs)
-                   ▼
-┌──────────────────────────────────────────────────────┐
-│          Layer 3: SOH Trace Adapter                  │
-│     (Sample-and-hold for BMS timescale bridge)       │
-│  ┌──────────────────────────────────────────────┐   │
-│  │  Loads bms_soh_trace.npz at t=0              │   │
-│  │  get_soh_at_time(t) → Most recent prediction │   │
-│  │  O(1) lookup with monotonic time access      │   │
-│  └──────────────────────────────────────────────┘   │
-└──────────────────────────────────────────────────────┘
+ Health model (physics) ──SOH_true──┬──────────────► plant (battery, motors)
+                                    ├──────────────► Wu reward
+                                    ├──────────────► constraint checks
+                                    │
+ BMS trace ─► SOHTraceAdapter ─SOH_est─┐
+                                       ▼
+                       BMSHealthInterface (mode)
+                         TRUE_PHYSICAL  → SOH_true
+                         BMS_ESTIMATED  → SOH_est
+                                       │
+                                       ▼
+                         policy observation only
 ```
 
-**Critical Design Principle:**
-```
-SOH_true  → Physical battery dynamics (voltage, resistance, capacity, aging)
-SOH_est   → EMS controller observation (decisions only)
-NEVER MIX → Interface layer enforces separation
-```
+- **`SOHSource`** selects TRUE_PHYSICAL or BMS_ESTIMATED.
+- **`BMSHealthInterface`** returns the SOH the controller should see. `get_true_battery_soh()` always returns the physical value.
+- **Motor SOH** always comes from the physical model, because the BMS does not estimate motors.
+- **`EnergyManagementEnv._true_health()`** (added by the fix) supplies true health to the reward and to both the pre-step and post-step constraint checks. `info` reports both `battery_soh` (observed) and `true_battery_soh`.
 
-**Data Flow Comparison:**
+### 5.4 The BMS Trace (`data/bms_soh_trace.npz`)
 
-**TRUE_PHYSICAL Mode:**
-```
-Physical Battery Model → SOH_true = 0.9997
-         ↓
-   Health Interface (TRUE mode)
-         ↓
-   EMS Observation: battery_soh = 0.9997
-         ↓
-   Policy: sigma_tor = 0.5000
-```
+See **Fig. 4** (`../figures/fig04_bms_soh_trace.png`).
 
-**BMS_ESTIMATED Mode:**
-```
-Physical Battery Model → SOH_true = 0.9997 (plant dynamics)
-         ↓
-   (not visible to EMS)
+| Property | Value |
+|---|---|
+| Generator | `generate_bms_trace.py`, b3 hybrid checkpoint `bms_gtr/results/best_model.pt` |
+| Data | all 556 windows, cells concatenated B0005 → B0006 → B0007 → B0018 |
+| Time axis | `index × 20 × 3600` s, i.e. one sample every 72 000 s (20 h) |
+| Error vs measured SOH | MAE 0.054, RMSE 0.066, max 0.149 |
+| In-sample share | 80 % of the windows were in the checkpoint's training split (MAE 0.054 on those and 0.054 on the rest) |
+| Bias per cell | B0005 +2.5 pp, B0006 +6.2 pp, B0007 +7.0 pp, B0018 +4.5 pp (over-estimates) |
+| First value | 0.9533 (measured 0.9951) |
 
-BMS Trace Adapter → SOH_est = 0.9533 (from AI model)
-         ↓
-   Health Interface (ESTIMATED mode)
-         ↓
-   EMS Observation: battery_soh = 0.9533
-         ↓
-   Policy: sigma_tor = 0.5047
-```
+Three consequences follow for Tasks 2 and 3:
 
-**Motor SOH:** Always from physical model in both modes (motors aren't AI-estimated)
-
-### 5.4 BMS Trace Generation
-
-**Source Model:**
-- **Checkpoint:** `bms_gtr/results/best_model.pt`
-- **Architecture:** CNN-TCN-LSTM-Attention (Hybrid model)
-- **Training Data:** NASA Batteries B0005, B0006, B0007, B0018
-
-**Model Performance:**
-- **MAE:** 0.054 (5.4%)
-- **RMSE:** 0.066 (6.6%)
-- **Max Error:** 0.149 (14.9%)
-
-**Note:** This is NOT the LSTM Baseline recommended in Task 1 (MAE=0.048). Integration was completed September 2024 using existing hybrid model. Trace can be regenerated with LSTM if needed.
-
-**Trace Specifications:**
-- **File:** `data/bms_soh_trace.npz`
-- **Samples:** 556 predictions
-- **Duration:** 11,100 hours (463 days)
-- **Interval:** 20 hours between predictions
-- **Source Battery:** NASA B0005
-- **File Size:** 7.4 KB
-
-**Trace Format:**
-```python
-{
-    'time_seconds': [0, 72000, 144000, ...],  # 20-hour intervals
-    'soh_predicted': [0.953307, 0.955599, ...],  # AI predictions
-    'soh_true': [1.0, 0.9975, ...]  # Ground truth
-}
-```
+1. **The trace is not an out-of-sample estimate.** All four cells were in the checkpoint's training data.
+2. **The windows overlap.** Consecutive windows are one cycle apart, but the time axis places them 20 h apart.
+3. **The EMS only ever reads 0.9533.** Every simulated drive cycle is at most 1 800 s, far shorter than the 72 000 s spacing, so the controller reads only the first trace value.
+   - The plant starts at true SOH 1.0, so in every BMS_EST episode the controller sees a **constant under-estimate of 4.67 pp**.
+   - Positive (over-estimate) errors, which Task 1 shows are the realistic failure case, are not exercised.
 
 ### 5.5 Sample-and-Hold Adapter
 
-**Purpose:** Bridge BMS (20-hour updates) to EMS (1-second timesteps)
+`SOHTraceAdapter.get_soh_at_time(t)` returns the most recent trace value at or before t. Before the first sample it returns the first value; after the last sample it holds the last value. It scans forward from the last index, which is fast when time only increases. It uses no future information.
 
-**Algorithm:**
-```python
-def get_soh_at_time(simulation_time_s):
-    """Sample-and-hold lookup"""
-    if simulation_time_s <= time_seconds[0]:
-        return soh_predicted[0]  # Before first: use initial
-    
-    if simulation_time_s >= time_seconds[-1]:
-        return soh_predicted[-1]  # After last: hold final
-    
-    # Find most recent prediction
-    while (current_index < len(time_seconds) - 1 and
-           time_seconds[current_index + 1] <= simulation_time_s):
-        current_index += 1
-    
-    return soh_predicted[current_index]
+### 5.6 Health-Aware Policy (`src/agent/health_aware_policy.py`)
+
+```
+σ_tor = σ_base + k · (1 − SOH_observed),   σ_base = 0.5,  k = 0.1 (Tasks 2–3; class default 0.3)
 ```
 
-**Example Timeline:**
-```
-t = 0s:       EMS sees SOH = 0.953307 (initial BMS prediction)
-t = 1s:       EMS sees SOH = 0.953307 (held)
-t = 1000s:    EMS sees SOH = 0.953307 (held)
-t = 72000s:   BMS update → EMS sees SOH = 0.955599 (new prediction)
-t = 72001s:   EMS sees SOH = 0.955599 (held)
-```
+A lower observed SOH shifts a slightly larger share of torque to motor 1. The DDPG-GRU-SA agent (actor and critic with GRU and self-attention) exists in `src/agent/` and passes its unit tests, but it has not been trained. The rule policy is therefore a stand-in: it isolates the effect of the SOH input, but its sensitivity k is chosen by hand.
 
-**Properties:**
-- O(1) amortized lookup (monotonic time access with position tracking)
-- No future information leakage
-- Realistic representation of offline BMS operation
+### 5.7 The SOH-Leak Bug and Its Fix
 
-### 5.6 Health-Aware Policy
+**Before commit `ba9cd34`.** In BMS_ESTIMATED mode, the estimated SOH was fed into three places:
 
-**Type:** Deterministic rule-based (NOT trained DDPG)
+- the policy's observation (intended);
+- the Wu reward (not intended);
+- the safety-constraint checks (not intended).
 
-**Formula:**
-```python
-sigma_tor = 0.50 + 0.10 × (1.0 - battery_soh)
-```
+Two artefacts followed:
 
-**Rationale:**
-- As battery degrades (SOH ↓), shift load to Motor 1 (sigma_tor ↑)
-- Protects degraded battery from high-current operation
-- Conservative sensitivity (0.10) maintains motor feasibility
-- Deterministic: same SOH → same sigma_tor (no training variance)
+1. **A fake reward gain.** The reward responds to ΔSOH, and the estimate is constant over a cycle, so the BMS episode was scored as if the battery barely aged. This produced the "+1.87 % reward" originally reported.
+2. **A wrongly ended episode.** The −20 pp stress case ended at step 1, because the constraint check saw an SOH below 0.8.
 
-**Behavior Examples:**
-- SOH = 1.00 → sigma_tor = 0.50 (balanced 50/50 split)
-- SOH = 0.95 → sigma_tor = 0.505 (slightly more Motor 1)
-- SOH = 0.90 → sigma_tor = 0.51 (protect degraded battery)
+**The fix.** The environment now computes the reward and both constraint checks from `_true_health()`, and only the observation uses the interface.
 
-**Why Not DDPG-GRU-SA?**
-- ❌ No trained checkpoint exists in repository
-- ❌ No training script available
-- ✅ DDPG architecture implemented but untrained
-- ✅ Deterministic policy isolates SOH estimation error effect
-
-### 5.7 Validation Results
-
-**Total Tests:** 13 of 13 PASSED ✅
-
-**Test Categories:**
-
-**Interface Tests (5/5):**
-1. ✅ TRUE mode uses physical SOH
-2. ✅ ESTIMATED mode uses BMS trace
-3. ✅ Physical SOH independent of EMS observation
-4. ✅ Motor SOH always from physical model
-5. ✅ AI estimated SOH comes from BMS trace
-
-**Integration Tests (5/5):**
-6. ✅ Sample-and-hold working correctly
-7. ✅ Checkpoint loads successfully
-8. ✅ Preprocessing consistent
-9. ✅ SOH range valid [0,1]
-10. ✅ Timestamp alignment correct
-
-**Safety Tests (3/3):**
-11. ✅ No data leakage detected
-12. ✅ Missing estimates handled (boundary conditions)
-13. ✅ Physical battery uses true SOH only
-
-**Validation Method:** Direct interface testing without full episode execution
-
-### 5.8 Matched Experiment Results
-
-**Experiment Design:**
-
-**Driving Cycle:** UDDS (Urban Dynamometer Driving Schedule)
-- Duration: 1,369 seconds (22.8 minutes)
-- Timesteps: 1,370
-- Distance: ~12 km
-
-**Initial Conditions:**
-- SOC: 0.6 (60%)
-- Physical SOH: 1.0 (100%)
-- BMS Estimated SOH: 0.953307 (95.3%)
-- **Initial SOH Error:** -4.7% (conservative underestimate)
-
-**Experimental Arms:**
-- **Arm A:** TRUE_PHYSICAL (EMS sees true SOH)
-- **Arm B:** BMS_ESTIMATED (EMS sees AI-estimated SOH)
-
-**Numerical Results:**
+**After the fix,** on the UDDS matched pair:
 
 | Metric | TRUE_PHYSICAL | BMS_ESTIMATED | Difference |
-|--------|---------------|---------------|------------|
-| **Timesteps** | 1,369 | 1,369 | 0 |
-| **Episode Reward** | 1,272,724 | 1,272,774 | +50 (+0.004%) |
-| **Final SOC** | 0.522701 | 0.522728 | +0.000027 |
-| **Final EMS SOH** | 0.999713 | 0.953307 | -0.046406 |
-| **Final True SOH** | 0.999713 | 0.999713 | **0.000000** ✅ |
-| **Mean Sigma_tor** | 0.5000 | 0.5047 | +0.0047 (+0.47%) |
-| **Violations** | 0 | 0 | 0 |
+|---|---|---|---|
+| Steps | 1 369 | 1 369 | 0 |
+| Reward (true SOH) | 1 272 724 | 1 272 774 | +50 (+0.004 %) |
+| Energy | 1.4221 kWh | 1.4216 kWh | −0.49 Wh (−0.035 %) |
+| Final SOC | 0.52270 | 0.52272 | +0.00003 |
+| SOH seen by the policy | 0.9997 at the end (tracks the plant) | 0.9533 (constant) | −4.65 pp on average |
+| Final true SOH | 0.999713 | 0.999713 | 1.5 × 10⁻⁸ |
+| Mean σ_tor | 0.50002 | 0.50467 | +0.0047 |
+| Constraint violations | 0 | 0 | 0 |
 
-**Key Findings:**
+The final true SOH differs only by about 10⁻⁸. That is the genuine physical effect of the slightly different torque split, not leakage.
 
-1. ✅ **Both episodes completed successfully** (1,369 steps, 0 violations)
-2. ✅ **Identical final physical SOH** (0.9997) confirms no data leakage
-3. ✅ **Different EMS-visible SOH** (0.9997 vs 0.9533) confirms separation
-4. ✅ **Policy responded to SOH difference** (+0.47% Motor 1 load shift)
-5. ✅ **Reward essentially unchanged** (+0.004 %, energy −0.5 Wh) once the reward is computed on true SOH (corrected 8 Dec 2026)
+The Task 2 folder's `experiment_output.txt` and `matched_experiment_results.csv` predate the fix and are kept only as a record.
 
-**Policy Response:**
-- Conservative SOH underestimate (95.3% vs 99.97%)
-- Caused policy to shift 0.47% more load to Motor 1
-- Treated battery as more degraded than actual
-- Energy effect over the UDDS cycle: −0.49 Wh (−0.03 %), i.e. negligible
+### 5.8 Verification Run on 9 Dec 2026
 
-### 5.9 Task 2 Key Findings
+Run with Python 3.14 and numpy 2.5. `np.trapz` was aliased to `np.trapezoid` at run time, because numpy 2.5 removed it; no repository code was changed.
 
-1. **Interface architecture successfully separates SOH_true and SOH_est**
-2. **Sample-and-hold adapter effectively bridges timescale mismatch**
-3. **13/13 validation tests passed** (interface, integration, safety)
-4. **Physical SOH independence verified** (identical across modes)
-5. **Policy responds to SOH information** (measurable torque split change)
-6. **Energy effect of the SOH error is negligible** (reward +0.004 %, energy −0.03 % on UDDS)
+| Check | Result |
+|---|---|
+| `validate_phase3b_integration.py` (interface routing: TRUE vs AI, physical SOH identical, motors physical, AI value from trace) | all PASS |
+| `test_phase3a_rl_env.py` (6-D state, interface integrated, identical to baseline in TRUE mode) | PASS |
+| `src/environment/test_battery_model.py`, `test_constraints.py`, `test_constraint_integration.py` | PASS |
+| `src/bms_interface/test_health_interface.py` | tests 1–4 PASS; test 5 fails because it still expects BMS_ESTIMATED to raise `NotImplementedError` (the test was written before the adapter existed and is out of date) |
+| `run_task3_fixed.py` re-run | all 18 episodes match the committed CSVs to within library-version noise (energy within 0.2 Wh, reward within 16 points of about 10⁶) |
+| `validate_task3.py` | 5 of 5 PASS (scenario definitions, bounds, physical-SOH independence, bias application, motors physical) |
+| All 31 unit-test scripts under `ems_yash/hev-rl-project/src/` | 25 pass. 4 cannot be imported as written: `test_networks`, `test_integrated_health`, `test_integrated_powertrain` and `test_motor_power` mix sibling and relative imports. 2 are out of date: `test_health_interface` test 5, and `test_rl_environment`, which still asserts the reward is 0 from before the reward was implemented. None fails on current behaviour. |
+| `run_phase3b_experiment.py` (100-step TRUE vs AI) | completes; Δσ = 0.014 at k = 0.3; physical SOH difference 2.4 × 10⁻⁸. Its "[SUCCESS]" lines are printed unconditionally and are not counted as checks. |
 
-### 5.10 Limitations Acknowledged
+The earlier claim of "13/13 tests passed" could not be matched to a script and is replaced by this table.
 
-1. **BMS Model:** Hybrid model (not Task 1 LSTM)
-2. **Single Trace:** one trace built from all four NASA cells with the in-sample hybrid model
-3. **Short Episode:** 1,369s, minimal degradation
-4. **Deterministic Policy:** Rule-based, not trained RL
-5. **NASA-to-Vehicle Mapping:** Conceptual (cell SOH ≠ pack SOH)
+### 5.9 Key Findings
+
+1. The separation works: physical SOH, reward and constraints are unaffected by the estimate except through the controller's action.
+2. Leaking the estimate into the reward produces a spurious result of the same size as the effect being studied (+1.87 % vs a true effect of +0.004 %).
+3. The current trace gives the EMS a single, constant, in-sample under-estimate. That limits what Task 3 can say (§6.9).
 
 ---
 
-## 6. TASK 3: SOH ERROR SENSITIVITY ANALYSIS
+## 6. TASK 3: SOH ERROR SENSITIVITY
 
-### 6.1 Objective
+### 6.1 Objective and Question
 
-Quantify how SOH estimation errors of varying magnitudes (1%, 3%, 5%) propagate through the BMS-EMS interface and affect EMS decisions while maintaining physical SOH independence.
+How large an SOH error does it take to change the EMS's torque split, energy use and reward, and by how much?
 
-### 6.2 Research Question
+### 6.2 Design (`ems_yash/hev-rl-project/run_task3_fixed.py`)
 
-**How do errors in AI-estimated battery State of Health propagate through the BMS-EMS interface and affect energy management decisions in a dual-motor Battery Electric Vehicle?**
+| Scenario | SOH seen by the policy | Error vs true SOH |
+|---|---|---|
+| TRUE_SOH | true physical SOH | 0 |
+| BMS_EST_SOH | trace value (0.9533) | −4.65 pp |
+| NEGATIVE_BIAS_1PP | trace − 0.01 | −5.65 pp |
+| NEGATIVE_BIAS_3PP | trace − 0.03 | −7.65 pp |
+| NEGATIVE_BIAS_5PP | trace − 0.05 | −9.65 pp |
+| NEGATIVE_BIAS_20PP (stress) | trace − 0.20 | −24.65 pp |
 
-### 6.3 Experimental Design
+- **Cycles:** UDDS (1 369 s, 11.99 km), HWFET (765 s, 16.51 km) and WLTC Class 3b (1 800 s, 23.27 km).
+- **Initial state:** SOC 0.60 and true SOH 1.0 in every episode.
+- **Policy:** k = 0.1.
+- **Reward and constraints:** computed on true SOH.
+- **Energy:** ΔSOC × 72 Ah × 255.5 V.
 
-**Five Controlled Scenarios:**
+The bias scenarios are defined **relative to the BMS estimate**, so their error against the true SOH is the bias plus 4.65 pp.
 
-All scenarios have **identical initial conditions**:
-- Initial SOC: 0.60 (60%)
-- Initial Physical SOH: 1.00 (100%)
-- Driving Cycle: UDDS (1,369 timesteps, 1,369 seconds)
-- Vehicle: 1,635 kg, ~18.4 kWh pack (72 Ah × 255.5 V)
-- Policy: Health-aware deterministic (sigma_tor = 0.5 + 0.1 × (1 - SOH))
+### 6.3 Results
 
-| Scenario | EMS Receives | Initial EMS SOH | SOH Error | Bias Applied |
-|----------|-------------|-----------------|-----------|--------------|
-| **TRUE_SOH** | Physical SOH (baseline) | 1.000000 | 0.000 | - |
-| **BMS_EST_SOH** | BMS LSTM predictions | 0.953307 | -0.0467 | 0% |
-| **BIAS_1PP** | BMS - 1% | 0.943307 | -0.0567 | -1% |
-| **BIAS_3PP** | BMS - 3% | 0.923307 | -0.0767 | -3% |
-| **BIAS_5PP** | BMS - 5% | 0.903307 | -0.0967 | -5% |
+See **Fig. 5–7** (`../figures/fig05_task3_energy_vs_soh_error.png`, `fig06_task3_sigma_vs_soh_error.png`, `fig07_task3_reward_vs_soh_error.png`).
 
-**Critical Design Principles:**
+**Baselines (TRUE_SOH):**
 
-1. **Physical Battery Always Uses SOH_true** (all scenarios)  
-   Battery voltage, resistance, capacity, and degradation calculated from true SOH
+| Cycle | Distance | Energy | Wh/km | Reward | Final true SOH |
+|---|---|---|---|---|---|
+| UDDS | 11.99 km | 1.4221 kWh | 118.6 | 1 272 724 | 0.999713 |
+| HWFET | 16.51 km | 2.3188 kWh | 140.5 | 633 291 | 0.999707 |
+| WLTC 3b | 23.27 km | 3.3344 kWh | 143.3 | 1 614 462 | 0.999471 |
 
-2. **Only EMS Observation Changes**  
-   Scenario-specific SOH only affects controller input
+**Changes versus TRUE_SOH:**
 
-3. **Deterministic Policy**  
-   Isolates SOH effect without RL training variance
+| Cycle | Scenario | Error (pp) | Δσ | ΔEnergy (Wh) | ΔEnergy (%) | ΔReward (%) |
+|---|---|---|---|---|---|---|
+| UDDS | BMS_EST | −4.65 | +0.0047 | −0.49 | −0.035 | +0.004 |
+| UDDS | −1 pp | −5.65 | +0.0057 | −0.61 | −0.043 | +0.005 |
+| UDDS | −3 pp | −7.65 | +0.0077 | −0.83 | −0.059 | +0.007 |
+| UDDS | −5 pp | −9.65 | +0.0097 | −1.06 | −0.074 | +0.008 |
+| UDDS | −20 pp | −24.65 | +0.0247 | −2.67 | −0.188 | +0.021 |
+| HWFET | BMS_EST | −4.65 | +0.0047 | −0.05 | −0.002 | +0.001 |
+| HWFET | −1 pp | −5.65 | +0.0057 | −0.06 | −0.003 | +0.002 |
+| HWFET | −3 pp | −7.65 | +0.0077 | −0.11 | −0.005 | +0.003 |
+| HWFET | −5 pp | −9.65 | +0.0097 | −0.14 | −0.006 | +0.003 |
+| HWFET | −20 pp | −24.65 | +0.0247 | −0.32 | −0.014 | +0.007 |
+| WLTC 3b | BMS_EST | −4.65 | +0.0046 | −0.33 | −0.010 | +0.003 |
+| WLTC 3b | −1 pp | −5.65 | +0.0056 | −0.42 | −0.012 | +0.004 |
+| WLTC 3b | −3 pp | −7.65 | +0.0076 | −0.59 | −0.018 | +0.005 |
+| WLTC 3b | −5 pp | −9.65 | +0.0096 | −0.78 | −0.023 | +0.007 |
+| WLTC 3b | −20 pp | −24.65 | +0.0246 | −2.33 | −0.070 | +0.018 |
 
-4. **No Data Leakage**  
-   Sample-and-hold BMS trace, strict separation of estimation and physics
+### 6.4 Findings
 
-**Distinction:**
-- **Natural LSTM error:** Inherent AI prediction uncertainty (~4.7%)
-- **Injected bias:** Additional controlled error (-1%, -3%, -5%)
-- **Total error:** Natural + Injected
+1. **Torque split.** Δσ = 0.100 × |error| on all three cycles (fitted slope 0.1000). This is the policy rule itself, not a learned response.
+2. **Energy.**
+   - **Size:** at most 2.67 Wh (0.19 %), in the −24.65 pp stress case on UDDS.
+   - **Per pp of error:** about −0.11 Wh on UDDS, −0.10 Wh on WLTC and −0.013 Wh on HWFET.
+   - **Direction:** a lower observed SOH slightly *reduces* energy here. This implies the extra torque share on motor 1 runs at marginally better combined motor efficiency on these cycles; we did not analyse the operating points further.
+   - **Cycle dependence:** the effect is largest on UDDS, the stop-and-go cycle with the most transients, and smallest on HWFET.
+3. **Reward.** At most +0.021 %. The reward is now scored on true SOH, so this small change reflects the true energy and ageing outcome.
+4. **Physical ageing.** Within each cycle, the final true SOH spreads by at most 1.3 × 10⁻⁷ across all six scenarios.
+5. **Safety.** All 18 episodes completed with no constraint violation, including the −24.65 pp case that ended at step 1 before the fix.
 
-### 6.4 Implementation
+### 6.5 Interpretation
 
-**BiasedSOHTraceAdapter:**
-```python
-class BiasedSOHTraceAdapter:
-    def __init__(self, base_adapter, bias=0.0):
-        self.base_adapter = base_adapter
-        self.bias = bias
-    
-    def get_soh_at_time(self, t):
-        base_soh = self.base_adapter.get_soh_at_time(t)
-        biased = base_soh + self.bias  # Apply bias
-        return max(0.0, min(1.0, biased))  # Clamp to [0, 1]
-```
+With a correctly built interface and this controller, SOH errors of the size Task 1 produces have a negligible effect on one drive cycle. The reason is visible in the numbers:
 
-**Scenario Setup:**
-```python
-# TRUE_SOH
-interface = BMSHealthInterface(
-    health_model=physical_model,
-    soh_source=SOHSource.TRUE_PHYSICAL
-)
+- an error of 25 pp moves σ by only 0.025;
+- the efficiency difference between the two motors at the operating points is small;
+- ageing over one cycle is only 3–5 × 10⁻⁴ SOH, so the SOH terms of the Wu reward hardly change.
 
-# BMS_EST_SOH
-interface = BMSHealthInterface(
-    health_model=physical_model,
-    soh_source=SOHSource.BMS_ESTIMATED,
-    soh_trace_adapter=base_adapter  # bias = 0
-)
+This result is **conditional**:
 
-# BIAS_1PP
-interface = BMSHealthInterface(
-    health_model=physical_model,
-    soh_source=SOHSource.BMS_ESTIMATED,
-    soh_trace_adapter=BiasedSOHTraceAdapter(base_adapter, bias=-0.01)
-)
-```
+- it holds for a policy whose SOH sensitivity is fixed by hand at 0.1;
+- it holds for single cycles, not vehicle life;
+- it was tested only with under-estimates.
 
-### 6.5 Complete Numerical Results
+A trained DDPG-GRU-SA agent that learned to use SOH strongly, or a long-horizon study where SOH-dependent decisions accumulate, could be more sensitive.
 
-**Episode Completion Data:**
+### 6.6 Limitations of Task 3
 
-| Scenario | Steps | Reward | Final SOC | Final True SOH | Final EMS SOH | Mean SOH Error | Mean Sigma |
-|----------|-------|---------|-----------|----------------|---------------|----------------|-------------|
-| TRUE_SOH | 1,369 | 1,272,724 | 0.5227 | **0.999713** | 0.999713 | +0.000000 | 0.500016 |
-| BMS_EST_SOH | 1,369 | 1,272,774 | 0.5227 | **0.999713** | 0.953307 | -0.046534 | 0.504669 |
-| BIAS_1PP | 1,369 | 1,272,786 | 0.5227 | **0.999713** | 0.943307 | -0.056534 | 0.505669 |
-| BIAS_3PP | 1,369 | 1,272,809 | 0.5227 | **0.999713** | 0.923307 | -0.076534 | 0.507669 |
-| BIAS_5PP | 1,369 | 1,272,831 | 0.5227 | **0.999713** | 0.903307 | -0.096534 | 0.509669 |
-
-**Sensitivity Analysis (Relative to TRUE_SOH Baseline):**
-
-| Scenario | SOH Error | Reward Change | Reward % | Sigma Change | Interpretation |
-|----------|-----------|---------------|----------|--------------|----------------|
-| BMS_EST_SOH | -4.65% | +50 | **+0.004%** | +0.00465 | Negligible* |
-| BIAS_1PP | -5.65% | +62 | **+0.005%** | +0.00565 | Negligible* |
-| BIAS_3PP | -7.65% | +85 | **+0.007%** | +0.00765 | Negligible* |
-| BIAS_5PP | -9.65% | +107 | **+0.008%** | +0.00965 | Negligible* |
-
-*Reward computed on the true physical SOH (corrected 8 Dec 2026). HWFET and WLTC Class 3b results are in the correction box at the top of this report.
-
-### 6.6 Key Findings
-
-**Finding 1: Physical SOH Independence VERIFIED ✅**
-
-**Claim:** EMS estimation errors do NOT corrupt physical battery dynamics.
-
-**Evidence:**
-- All scenarios achieved **identical** final physical SOH: 0.999713
-- Maximum difference: **< 0.000001** (31 × 10⁻⁹)
-- Within numerical precision tolerance
-
-**Conclusion:** The BMS-EMS interface architecture successfully isolates physical battery evolution from estimation errors.
-
-**Finding 2: EMS Policy Response CONFIRMED ✅**
-
-**Claim:** SOH errors affect torque allocation decisions.
-
-**Evidence:**
-```
-Torque Split Sensitivity: Δσ ≈ 0.1 × ΔSOH
-```
-
-**Pattern:**
-- Negative bias (underestimation) → Higher sigma_tor → More Motor 1 load
-- EMS perceives degraded battery → Protective torque allocation
-- Formula verified: `sigma_tor = 0.5 + 0.1 × (1 - SOH_battery)`
-
-**Examples:**
-- TRUE_SOH: σ = 0.500 (balanced 50/50 split)
-- BMS_EST_SOH: σ = 0.505 (+0.5% more Motor 1)
-- BIAS_5PP: σ = 0.510 (+1.0% more Motor 1)
-
-**Finding 3: Energy Impact Is Negligible (corrected 8 Dec 2026)**
-
-**Finding:** With the reward and constraints evaluated on the true physical SOH, every error scenario lands within 0.01 % of the TRUE_SOH reward on UDDS (+50 to +107 on 1.27 M) and uses 0.5–1.1 Wh less energy (−0.03 % to −0.07 %). HWFET and WLTC Class 3b show the same pattern; even a −20 pp stress bias changes energy by under 3 Wh.
-
-**Why the earlier +1.87 % was wrong:** in BMS_ESTIMATED mode the estimated SOH was also written into the reward state, so the ΔSOH term of the Wu et al. reward was computed on the estimate. That made the reward depend on the estimate, not on the vehicle. It is now fixed in `rl_environment.py`.
-
-**Interpretation:** the policy responds to the SOH estimate as designed, but with σ sensitivity 0.1 that response is too small to change energy use measurably on a 12–23 km cycle. Whether larger sensitivities, or long-horizon degradation, make the error matter is open work.
-
-### 6.7 Validation Tests
-
-**4 of 4 Tests Passed:**
-
-1. ✅ **Physical SOH Independence**  
-   All scenarios end with identical true SOH (< 10⁻⁶ difference)
-
-2. ✅ **EMS SOH Separation**  
-   EMS-visible SOH correctly differs between scenarios
-
-3. ✅ **Bias Application**  
-   Bias values (-1%, -3%, -5%) applied correctly
-
-4. ✅ **Episode Success**  
-   5/5 scenarios completed with zero constraint violations
-
-### 6.8 Task 3 Key Findings
-
-1. **SOH errors DO affect EMS decisions** (measurable torque split changes)
-2. **SOH errors DO NOT corrupt physical dynamics** (< 10⁻⁶ SOH difference)
-3. **Conservative underestimation shifts load toward Motor 1** (~0.1 × error)
-4. **Energy impact is negligible** (reward ≤ +0.01 %, energy ≤ 1.1 Wh with 5–10 pp error, on UDDS, HWFET and WLTC)
-5. **Interface architecture is safe** (estimation cannot modify physics)
-
-### 6.9 Limitations
-
-1. **Short Episode Duration (23 minutes)**  
-   - Only 0.03% physical degradation observed
-   - Cannot measure cumulative long-term effects
-   - Policy transients matter more than steady-state
-
-2. **Deterministic Policy**  
-   - Not the trained DDPG-GRU-SA agent
-   - Simplified rule isolates SOH effect but loses learned optimality
-   - Sensitivity=0.1 chosen for feasibility, may underestimate production systems
-
-3. **Single Driving Cycle**  
-   - UDDS only (urban stop-and-go)
-   - Does not test highway, mixed, or aggressive driving
-   - Limited operating point diversity
-
-4. **Simulation-Only**  
-   - No real vehicle validation
-   - No actual BMS hardware
-   - Simplified battery thermal model
-
-5. **Single Battery Trace**  
-   - NASA B0005 only (one aging trajectory)
-   - Different chemistry/usage than production BEV packs
+- **The policy is rule-based (k = 0.1).** Its sensitivity is an input, not a finding.
+- **Only under-estimates are tested.** Task 1's realistic failure mode, over-estimating B0006 by about 12 pp, is not simulated.
+- **The estimate is constant within each episode,** because of the trace's time axis (§5.4).
+- **Episodes are short** (at most 30 min), so lifetime ageing effects are not captured.
+- **There is one initial state,** SOC 0.6 and SOH 1.0. A degraded starting battery was not tested.
 
 ---
 
-## 7. COMBINED RESULTS AND DISCUSSION
+## 7. COMBINED DISCUSSION
 
-### 7.1 End-to-End Pipeline Validation
+### 7.1 End-to-End Chain
 
-This project demonstrates a **complete validated pipeline** from battery data to vehicle-level energy management:
+1. NASA cells.
+2. Features.
+3. Task 1: LOBO accuracy on held-out cells is 1.3–3.1 % MAE, except B0006 at about 12 %.
+4. Hybrid checkpoint, which produces the trace: in-sample, effectively 0.9533 for every drive cycle.
+5. Interface: the estimate reaches the observation only.
+6. Rule policy: Δσ = 0.1 × ΔSOH.
+7. Plant: energy changes by at most 0.19 %, reward by at most 0.021 %.
 
-```
-NASA Battery Data → Preprocessing → AI Model Training
-              ↓
-      Cross-Battery Validation (LOBO)
-              ↓
-        Model Selection (LSTM, MAE=4.8%)
-              ↓
-      BMS Trace Generation (556 predictions, 11,100 hours)
-              ↓
-        Interface Integration (13/13 tests passed)
-              ↓
-      Matched Experiments (TRUE vs ESTIMATED)
-              ↓
-     Sensitivity Analysis (5 scenarios, 100% success)
-```
+### 7.2 Answer to the Research Question
 
-**All stages completed and validated with actual numerical results.**
+For the simulated vehicle, the controller used and single drive cycles, **SOH estimation errors of up to about 25 pp do not materially change energy use or the true Wu reward**, provided the interface keeps the estimate out of the plant, the reward and the constraints. If it does not, the estimate itself manufactures a performance change of the same order as the quantity being measured (+1.87 %, against a true +0.004 %).
 
-### 7.2 Research Question Answered
+### 7.3 Relation to the Base Papers
 
-**Q: How do errors in AI-estimated battery SOH affect EMS decisions and vehicle performance?**
+- **b1.** We kept the vehicle, ageing models, reward and cycle set of [1] and removed its perfect-SOH assumption. We have not reproduced the DDPG-GRU-SA training, so its 96–98 % of dynamic programming is not re-tested here.
+- **b3.** We kept the features and architecture of [2] but changed the protocol to a test on a cell the model has not seen. Under that protocol the reported accuracy does not hold. That is a finding about evaluation practice, not a failure of this project.
 
-**A: SOH estimation errors (5-10% underestimation) cause measurable torque allocation changes (~0.1 × error) in the EMS controller while maintaining strict physical SOH independence (< 10⁻⁶ difference). The interface architecture successfully prevents estimation errors from corrupting battery physics while enabling realistic error propagation studies.**
+### 7.4 Numerical Summary
 
-**Key Results:**
-1. ✅ Errors **DO affect** EMS torque allocation decisions
-2. ✅ Errors **DO NOT affect** physical battery dynamics
-3. ✅ Conservative underestimation shifts load toward Motor 1
-4. ✅ Energy impact of the SOH error is negligible (reward ≤ +0.01 %, ≤ 1.1 Wh)
-
-### 7.3 Cross-Task Synthesis
-
-**Task 1 → Task 2 → Task 3 Relationship:**
-
-**Task 1 Output:**  
-LSTM SOH estimator with MAE = 0.048 (±4.8% error)
-
-**Task 2 Input:**  
-Requires validated SOH estimator for BMS trace generation
-
-**Task 2 Output:**  
-Interface architecture + BMS trace (556 predictions, 11,100 hours)
-
-**Task 3 Input:**  
-Requires validated interface + BMS trace + controlled bias mechanism
-
-**Task 3 Output:**  
-Quantified sensitivity: Δσ ≈ 0.1 × ΔSOH, negligible energy impact (≤ 0.01 %)
-
-**Integrated Findings:**
-
-| Stage | Input | Process | Output | Validation |
-|-------|-------|---------|--------|------------|
-| **Task 1** | 636 cycles, 4 batteries | LOBO CV | LSTM MAE=0.048 | 23 experiments |
-| **Task 2** | LSTM model | Trace generation | 556 predictions | 13/13 tests |
-| **Task 3** | BMS trace + interface | 5 scenarios | Sensitivity quantified | 5/5 success |
-
-### 7.4 Research Gap Closure
-
-**G1: SOH Separation**  
-✅ **Addressed:** Interface architecture with strict SOH_true vs SOH_est routing  
-✅ **Validated:** Identical physical SOH across all scenarios (< 10⁻⁶ difference)
-
-**G2: Timescale Mismatch**  
-✅ **Addressed:** Sample-and-hold adapter bridges 20-hour BMS to 1-second EMS  
-✅ **Validated:** Correct temporal alignment verified in integration tests
-
-**G3: Error Propagation**  
-✅ **Addressed:** Controlled bias experiments (1%, 3%, 5%)  
-✅ **Quantified:** Torque split sensitivity ≈ 0.1 × SOH_error, negligible energy impact (≤ 0.01 %)
-
-**G4: Validation Framework**  
-✅ **Addressed:** Matched experimental conditions (identical SOC, cycle, vehicle, timestep)  
-✅ **Validated:** 5/5 scenarios successful, 0 violations, reproducible protocol
-
-### 7.5 Numerical Evidence Summary
-
-**Task 1 (BMS):**
-- Ridge: MAE = 0.037 (but fails on B0006)
-- LSTM: MAE = 0.048 (robust, recommended)
-- CNN-LSTM: MAE = 0.049 (no improvement)
-
-**Task 2 (Integration):**
-- Validation: 13/13 tests passed
-- Matched Experiment: TRUE (reward=1,272,724) vs ESTIMATED (reward=1,272,774)
-- Policy shift: +0.47% sigma_tor with 4.7% SOH error
-
-**Task 3 (Sensitivity):**
-- 5/5 scenarios successful
-- Physical SOH: 0.999713 ± 0.000001 (all scenarios)
-- Torque split: 0.500 to 0.510 (linear with SOH error)
-- Energy impact: negligible (reward ≤ +0.01 %, energy ≤ 1.1 Wh) with 5–10 pp SOH errors
+| Quantity | Value | Source |
+|---|---|---|
+| Best held-out MAE without B0006 | CNN-LSTM 0.019 (R² 0.85) | `metrics_by_battery.csv`, raw JSON |
+| B0006 LSTM / CNN-LSTM | MAE 0.116 / 0.124; R² −1.36 / −1.92; bias +11.2 / +12.2 pp | raw JSON |
+| b3 hybrid LOBO | mean MAE 0.087, R² −0.55 | `final_results.npz` |
+| Trace MAE / first value | 0.054 / 0.9533 | `bms_soh_trace.npz` |
+| Leak artefact (withdrawn) | +1.87 % reward | Task 2 logs, before the fix |
+| Max ΔEnergy, post-fix | −2.67 Wh (−0.19 %) | `TASK3_COMPARISON_VS_TRUE.csv` |
+| Max ΔReward, post-fix | +0.021 % | same |
+| Δσ slope | 0.100 | same |
+| Episodes completed | 18 / 18 | `TASK3_ALL_CYCLES_RESULTS.csv` |
 
 ---
 
-## 8. RESEARCH CONTRIBUTIONS
+## 8. CONTRIBUTIONS
 
-### 8.1 Technical Contributions
+**Technical:**
 
-**C1: Rigorous Cross-Battery Validation**
+1. A LOBO evaluation of the b3 feature pipeline with three estimators and the b3 hybrid, with per-cell and per-seed results and saved predictions.
+2. A reusable interface (`SOHSource`, `BMSHealthInterface`, `SOHTraceAdapter`) that keeps the true and estimated SOH apart.
+3. The identification and fix of a leak of the estimate into the reward and constraints, with before-and-after evidence.
+4. An 18-episode sensitivity matrix on three standard cycles.
 
-First Leave-One-Battery-Out validation on NASA dataset comparing Ridge, LSTM, CNN-LSTM:
-- Demonstrated Ridge catastrophic failure on severe degradation (MAE=1.404, predictions up to 14.9)
-- Showed LSTM robustness across full degradation range (57%-100% SOH)
-- Proved more complexity ≠ better generalization (CNN-LSTM no better than LSTM)
+**Methodological:**
 
-**Novelty:** Most prior work uses in-distribution splits; LOBO reveals failures hidden by standard evaluation.
+1. Score the controller on the plant's true state, never on its own observation.
+2. Test SOH estimators on held-out cells; report bias as well as MAE, because over-estimation is the unsafe direction.
+3. Keep every reported number reproducible from raw files (`../scripts/build_verified_numbers.py`).
 
-**C2: BMS-EMS Interface Architecture**
+**Practical:**
 
-First formal interface design strictly separating:
-- SOH_true (physical battery dynamics)
-- SOH_est (EMS controller observation)
-- Sample-and-hold adapter (timescale bridge)
-
-**Novelty:** Prior health-aware EMS work assumes perfect SOH. This architecture enables realistic error modeling while preventing estimation errors from corrupting physics.
-
-**C3: Quantitative Sensitivity Analysis**
-
-First controlled experiment quantifying SOH estimation error impact on EMS:
-- Torque split sensitivity: ~0.1 × SOH_error
-- Energy impact: negligible (≤ 0.01 % reward) with 5–10 pp errors, on UDDS, HWFET and WLTC
-- Physical independence: < 10⁻⁶ SOH difference
-
-**Novelty:** No prior quantitative analysis of how BMS estimation uncertainty propagates to EMS decisions.
-
-### 8.2 Methodological Contributions
-
-**M1: Matched Experimental Protocol**
-
-Controlled experiments with:
-- Identical initial conditions (SOC, SOH, vehicle, cycle, timestep)
-- Physical battery always using SOH_true
-- Deterministic policy isolating SOH effect
-- Reproducible validation framework
-
-**M2: Safety Validation Framework**
-
-13-test validation suite ensuring:
-- Interface correctness (SOH routing)
-- Integration safety (no data leakage)
-- Physical independence (plant dynamics isolated)
-
-### 8.3 Practical Impact
-
-**For BMS Development:**
-- Cross-battery validation is critical (in-distribution splits insufficient)
-- Simple LSTM outperforms complex architectures for SOH estimation
-- Severe degradation (&lt; 60% SOH) requires nonlinear models
-
-**For EMS Development:**
-- SOH estimation errors affect decisions (must account for uncertainty)
-- Interface architecture can maintain safety (estimation ≠ physics)
-- Conservative SOH underestimation produces protective behavior
-
-**For System Integration:**
-- Formal interface specifications prevent estimation errors from corrupting control
-- Sample-and-hold adapter effectively bridges timescale mismatch
-- Matched experiments enable controlled sensitivity studies
+- A BMS–EMS integration test should check what the EMS actually receives over time. Here, a time-axis mismatch reduced a 556-point trace to one constant value.
 
 ---
 
 ## 9. LIMITATIONS
 
-### 9.1 Task 1 Limitations
+### 9.1 Task 1
 
-**L1.1: Incomplete Multi-Seed Evaluation**
-- Completed: 23/60 experiments (38%), 2 seeds not 5
-- Impact: Limited statistical confidence intervals
-- Mitigation: Patterns consistent across completed seeds
+- **Data:** four NASA cells of one chemistry. One cell (B0006) lies outside the range of the others.
+- **Seeds:** 2 instead of the planned 5, and one run is missing.
+- **Inner validation split:** random, so overlapping windows of the same cell fall on both sides. Early stopping is optimistic.
+- **Extrapolation:** voltage-grid points below a cell's cut-off are extrapolated, and the validity mask is unused. dV/dQ takes extreme values where the capacity curve is flat.
+- **Ridge:** the chosen α sits at the edge of the search grid.
+- **The b3 hybrid:** evaluated only in the earlier, unscaled pipeline.
 
-**L1.2: Small Dataset**
-- Only 4 batteries, 556 sequences, single chemistry (LiCoO₂)
-- Real-world: NMC, LFP, NCA chemistries with different aging
-- Impact: Generalization to production packs uncertain
+### 9.2 Task 2
 
-**L1.3: Lab Cycling Conditions**
-- Constant-current cycling, controlled temperature
-- Real-world: Dynamic loads, thermal variations, fast charging
-- Impact: Real vehicle performance may differ
+- **The trace:** generated in-sample by the hybrid model on all four cells concatenated, with a 20 h sample spacing for windows one cycle apart.
+- **The policy:** rule-based. DDPG-GRU-SA is not trained.
+- **Cell-to-pack mapping:** NASA cell SOH is applied directly as pack SOH.
 
-### 9.2 Task 2 Limitations
+### 9.3 Task 3
 
-**L2.1: Deterministic Policy Used**
-- Health-aware rule (sigma = 0.5 + 0.1 × (1 - SOH))
-- Not trained DDPG-GRU-SA from Wu et al. (2024)
-- Reason: No checkpoint available, training not completed
-- Impact: Cannot reproduce paper's optimized performance
+- The sensitivity is fixed by hand (k = 0.1).
+- Only negative errors are tested.
+- The estimate is constant within each episode.
+- Single short cycles from one initial state.
 
-**L2.2: BMS Model Mismatch**
-- Used: CNN-TCN-LSTM-Attention (MAE=5.4%)
-- Recommended: LSTM Baseline (MAE=4.8%)
-- Reason: Integration predates Task 1 evaluation
-- Impact: Slightly higher estimation errors than optimal
+### 9.4 Overall
 
-**L2.3: Single Battery Trace**
-- Generated from NASA B0005 only
-- One aging trajectory, not diverse patterns
-- Impact: Limited representation of fleet variability
-
-**L2.4: Short Episode Duration**
-- UDDS: 1,369 seconds (23 minutes)
-- Physical degradation: Only 0.03% observed
-- Impact: Cannot study long-term battery lifetime effects
-
-### 9.3 Task 3 Limitations
-
-**L3.1: Short Episode Duration**
-- 23 minutes insufficient for cumulative degradation study
-- Policy transients matter more than steady-state
-- Need: 1000+ km multi-cycle episodes
-
-**L3.2: Single Driving Cycle**
-- UDDS only (urban stop-and-go)
-- Missing: Highway, mixed, aggressive driving
-- Impact: Limited operating point diversity
-
-**L3.3: Conservative Policy Sensitivity**
-- Sensitivity = 0.1 (chosen for motor feasibility)
-- Production systems may use higher sensitivity
-- Impact: May underestimate real-world policy response
-
-**L3.4: Positive Bias Not Tested**
-- Only tested negative bias (underestimation)
-- Did not test overestimation (optimistic errors)
-- Impact: Asymmetric understanding of error effects
-
-### 9.4 Overall Project Limitations
-
-**L4.1: Simulation-Only**
-- No real vehicle testing
-- No actual BMS hardware
-- Simplified battery thermal model
-- Impact: Real-world validation required before deployment
-
-**L4.2: NASA-to-Vehicle Mapping**
-- Cell-level SOH ≠ pack-level SOH
-- Different chemistry, thermal, usage profiles
-- Conceptual demonstration only
-- Impact: Need actual vehicle pack BMS data
-
-**L4.3: Offline BMS Operation**
-- Pre-generated trace (not real-time prediction)
-- No online adaptation
-- Impact: Latency and computational constraints not modeled
+- Everything is simulated; there is no hardware or vehicle data.
+- The results support statements about this controller and these cycles, not about health-aware EMS in general.
 
 ---
 
-## 10. FUTURE SCOPE
+## 10. FUTURE WORK
 
-### 10.1 Near-Term Extensions (3-6 Months)
+**Near term**
 
-**BMS Improvements:**
-1. Complete 5-seed evaluation (60 total experiments)
-2. Test on additional battery datasets (Calce, Panasonic)
-3. Regenerate BMS trace with LSTM (MAE=4.8% vs current 5.4%)
-4. Multi-battery trace generation (B0006, B0007, B0018 diversity)
+1. **Rebuild the trace from held-out estimates.** Use the LOBO predictions for one cell (B0006 is the hardest case), with a time axis of one window per cycle-equivalent. Then re-run Task 3 so the EMS sees a realistic, over-estimating, time-varying SOH.
+2. **Add positive-bias scenarios** (+5, +12 and +20 pp), matching the B0006 failure mode.
+3. **Complete the remaining seed run** and add three more seeds; report confidence intervals.
+4. **Mask the extrapolated grid points** and use a grouped inner validation split.
 
-**EMS Extensions:**
-1. Longer episodes (100+ km, 1000+ km for degradation study)
-2. Additional driving cycles (WLTP, US06, highway profiles)
-3. Positive bias scenarios (test overestimation safety)
-4. Multiple repetitions per scenario (statistical significance)
+**Medium term**
 
-**Integration:**
-1. Regenerate BMS trace with Task 1 LSTM
-2. Add SOH uncertainty quantification (confidence intervals)
-3. Test real-time BMS prediction (not offline trace)
+5. **Train DDPG-GRU-SA** with the fixed environment (500 episodes on WLTC + NEDC, as in [1]) and repeat Task 3 with the learned policy.
+6. **Run multi-cycle or lifetime scenarios** that start from degraded SOH, so that SOH-dependent decisions accumulate.
 
-### 10.2 Medium-Term Research (6-12 Months)
+**Long term**
 
-**Trained RL Policy:**
-1. Train DDPG-GRU-SA policy (reproduce Wu et al. 2024)
-2. Compare deterministic vs learned policy sensitivity
-3. Test uncertainty-aware RL (SOH confidence intervals in state)
-
-**Advanced Sensitivity:**
-1. Time-varying SOH errors (not constant bias)
-2. Optimistic bias safety analysis
-3. Multiple error sources (SOH + SOC estimation)
-
-**Real Vehicle Validation:**
-1. Partner with OEM for actual BMS data
-2. Test with production battery packs
-3. Field validation of interface architecture
-
-### 10.3 Long-Term Vision (1-2 Years)
-
-**Closed-Loop Learning:**
-- Online BMS adaptation from EMS outcomes
-- Cooperative BMS-EMS co-optimization
-- Continual learning framework
-
-**Multi-Objective Optimization:**
-- Joint energy, lifetime, and safety objectives
-- Pareto-optimal EMS policies
-- User preference integration
-
-**Fleet-Scale Deployment:**
-- Heterogeneous vehicle fleet
-- Distributed learning across vehicles
-- Privacy-preserving federated BMS
-
-**Safety Certification:**
-- Formal verification of error bounds
-- ISO 26262 functional safety compliance
-- Adversarial robustness testing
+7. **Train the estimator and the EMS together, with uncertainty.** For example, give the EMS a confidence interval for SOH and test the strategy on hardware-in-the-loop.
 
 ---
 
 ## 11. CONCLUSION
 
-This project successfully addressed a critical research gap at the BMS-EMS interface by investigating how SOH estimation errors in AI-based Battery Management Systems propagate through to Energy Management System decisions in dual-motor Battery Electric Vehicles.
+We connected a b3-style SOH estimator to a b1-style health-aware EMS and asked how estimation error propagates.
 
-**Three Major Achievements:**
+1. **Task 1.** Tested on a cell it had not seen, the b3 hybrid model does not reproduce its reported accuracy. Simpler, properly scaled models reach 1–3 % MAE on three cells but over-estimate the most-faded cell by about 12 pp.
+2. **Task 2.** Building the interface correctly is essential. Letting the estimate into the reward and constraints produced a spurious +1.87 % result, which disappears once they use the true SOH.
+3. **Task 3.** With the corrected interface and a rule-based health-aware policy, SOH errors up to 25 pp change energy by at most 0.19 % and reward by at most 0.021 % on UDDS, HWFET and WLTC.
 
-**Achievement 1 (Task 1):** Rigorous Leave-One-Battery-Out cross-validation on NASA Li-Ion Battery Aging Dataset established that LSTM-based SOH estimation achieves MAE = 0.048 (±4.8%) with robust performance across all battery degradation levels (57%-100% SOH), while Ridge Regression fails catastrophically on severely degraded batteries despite excellent performance on healthy batteries.
-
-**Achievement 2 (Task 2):** Designed and validated a BMS-EMS interface architecture that strictly separates physical battery SOH (used by plant dynamics) from AI-estimated SOH (used by controller), preventing estimation errors from corrupting battery physics while enabling realistic error propagation studies. All 13 validation tests passed, including SOH routing verification, sample-and-hold adapter, and matched experiments.
-
-**Achievement 3 (Task 3):** First quantitative sensitivity analysis demonstrating that SOH estimation errors of 5-10% underestimation cause measurable torque allocation changes (~0.1 × error) in the health-aware EMS controller while maintaining strict physical SOH independence (maximum difference < 10⁻⁶ across all 5 scenarios).
-
-**Research Question Answered:**
-
-SOH estimation errors **DO affect** EMS torque allocation decisions but **DO NOT corrupt** physical battery dynamics when proper interface architecture is maintained. Conservative SOH underestimation produces protective EMS behavior (more load on motors, less on battery) with negligible energy impact (reward +0.004 %, energy −0.03 % on UDDS; similar on HWFET and WLTC Class 3b).
-
-**Key Takeaway:**
-
-BMS accuracy matters for EMS performance, but the interface design prevents estimation errors from causing unsafe battery conditions. This work provides the first validated framework for studying SOH estimation uncertainty propagation in health-aware energy management systems.
-
-**Project Status:** ✅ COMPLETE AND DEFENSE-READY
+The interface and evaluation framework are the lasting contribution. The quantitative insensitivity should be re-tested with an out-of-sample, time-varying SOH trace and a trained DDPG-GRU-SA agent before it is generalised.
 
 ---
 
 ## 12. REFERENCES
 
-**Datasets:**
-1. NASA Prognostics Center of Excellence, "Battery Data Set," NASA Ames Prognostics Data Repository. Available: https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/
-
-**Key Methods:**
-2. Wu et al. (2024), "Health-aware energy management strategy for dual-motor battery electric vehicles using DDPG-GRU-SA," (Referenced architecture for health-aware EMS)
-
-**Battery SOH Estimation:**
-3. LSTM for time-series battery degradation modeling
-4. CNN for electrochemical feature extraction (dQ/dV, dV/dQ, dI/dV)
-5. Leave-One-Battery-Out cross-validation for generalization assessment
-
-**Energy Management:**
-6. DDPG (Deep Deterministic Policy Gradient) for continuous action RL
-7. Health-aware state augmentation (battery_SOH, motor1_SOH, motor2_SOH)
-8. Dual-motor torque allocation strategies
-
-**Signal Processing:**
-9. Savitzky-Golay filtering for noise reduction
-10. Voltage-domain interpolation for cycle alignment
-11. Numerical differentiation for electrochemical features
+1. C. Wu, J. Peng, H. He, J. Ruan, J. Chen, C. Ma, "Health-awareness energy management strategy for battery electric vehicles based on self-attention deep reinforcement learning," *Journal of Power Sources*, vol. 623, 235463, 2024. (base paper b1)
+2. T. Rahman, N. Deb, M. Moniruzzaman, H. A. Mengash, N. Md Jizat, A. A. M. Rahman, S. S. Al-Bawri, "Deep learning-based battery health prediction for enhancing electric vehicle performance," *Scientific Reports*, vol. 16, 9871, 2026. (base paper b3)
+3. B. Saha, K. Goebel, "Battery Data Set," NASA Ames Prognostics Data Repository, NASA Ames Research Center, 2007.
+4. T. P. Lillicrap et al., "Continuous control with deep reinforcement learning," ICLR, 2016 (DDPG).
+5. S. Hochreiter, J. Schmidhuber, "Long short-term memory," *Neural Computation*, 9(8), 1997.
+6. A. Savitzky, M. J. E. Golay, "Smoothing and differentiation of data by simplified least squares procedures," *Analytical Chemistry*, 36(8), 1964.
 
 ---
 
 ## 13. APPENDICES
 
-### APPENDIX A: Complete Numerical Results
+### Appendix A — Numbers
 
-[Detailed tables with all 23 Task 1 experiments, full Task 2 validation data, complete Task 3 scenario results]
+`../data/VERIFIED_NUMBERS.md` and `../data/verified_numbers.json`, generated by `../scripts/build_verified_numbers.py`.
 
-### APPENDIX B: Figures and Visualizations
+### Appendix B — Figures
 
-[All figures with captions: BMS model comparison, per-battery performance, actual vs predicted SOH, error distribution, system architecture diagrams, Task 3 sensitivity plots]
+`../figures/FIGURE_INDEX.md`, generated by `../scripts/make_figures.py`.
 
-### APPENDIX C: Code Structure
+### Appendix C — Code Map
 
-**BMS Repository (bms_gtr/):**
-- src/data/: Dataset loading and sequence construction
-- src/features/: Electrochemical feature extraction
-- src/models/: Ridge, LSTM, CNN-LSTM implementations
-- src/training/: Training loop and early stopping
-- src/evaluation/: Metrics and cross-validation
-- scripts/: Experiment runners and analysis
+```
+bms_gtr/
+  src/features/electrochemical.py      feature extraction
+  src/models/hybrid_model.py           b3 CNN-TCN-LSTM-Attention
+  scripts/validated_evaluation_v2.py   Task 1 LOBO (Ridge, LSTM, CNN-LSTM)
+  results/task1_bms_validation/        raw_results/*.json, metrics CSVs
+ems_yash/hev-rl-project/
+  src/environment/                     plant, reward, constraints, RL env
+  src/bms_interface/                   SOHSource, BMSHealthInterface, SOHTraceAdapter
+  src/agent/                           health-aware rule policy, DDPG-GRU-SA (untrained)
+  generate_bms_trace.py                trace from best_model.pt
+  run_task3_fixed.py                   Task 3 (post-fix)
+results/
+  task3_soh_error_sensitivity/         post-fix CSVs (source of Task 3 numbers)
+  final_defense_package/               this package
+```
 
-**EMS Repository (ems_yash/hev-rl-project/):**
-- src/environment/: RL environment, plant models, physics
-- src/agent/: DDPG architecture, policies
-- src/bms_interface/: Interface layer, trace adapter
-- data/: Driving cycles, BMS trace, motor maps
+### Appendix D — Reproduce
 
-### APPENDIX D: Experiment Inventory
+```
+python bms_gtr/scripts/validated_evaluation_v2.py               # Task 1 (long)
+cd ems_yash/hev-rl-project && python run_task3_fixed.py         # Task 3 (~5 min)
+python results/final_defense_package/scripts/build_verified_numbers.py
+python results/final_defense_package/scripts/make_figures.py
+```
 
-**Task 1:** 23/60 experiments
-- Seed 42: 12/12 complete (Ridge, LSTM, CNN-LSTM × 4 batteries)
-- Seed 123: 11/12 partial
+With numpy ≥ 2.4, `np.trapz` no longer exists. Run the EMS scripts as
+`python -c "import numpy as np; np.trapz=np.trapezoid; import runpy; runpy.run_path('run_task3_fixed.py', run_name='__main__')"`.
 
-**Task 2:** 1 matched experiment
-- TRUE_PHYSICAL vs BMS_ESTIMATED on UDDS
-- 13 validation tests
+### Appendix E — Abbreviations
 
-**Task 3:** 5 scenarios
-- TRUE_SOH, BMS_EST_SOH, BIAS_1PP, BIAS_3PP, BIAS_5PP
-- 1,369 steps each, 0 violations
-
-### APPENDIX E: Definitions and Abbreviations
-
-**SOH:** State of Health (capacity relative to new)  
-**SOC:** State of Charge (energy relative to full)  
-**BMS:** Battery Management System  
-**EMS:** Energy Management System  
-**BEV:** Battery Electric Vehicle  
-**LOBO:** Leave-One-Battery-Out  
-**LSTM:** Long Short-Term Memory (RNN)  
-**CNN:** Convolutional Neural Network  
-**DDPG:** Deep Deterministic Policy Gradient  
-**MAE:** Mean Absolute Error  
-**RMSE:** Root Mean Square Error  
-**R²:** Coefficient of Determination  
-**UDDS:** Urban Dynamometer Driving Schedule  
-
-**SOH_true:** Physical battery SOH from physics-based aging model  
-**SOH_est:** AI-estimated battery SOH from BMS model  
-**sigma_tor:** Torque split ratio between Motor 1 and Motor 2  
-
----
-
-**END OF CORE TECHNICAL REPORT**
-
----
-
-**Document Information:**
-
-**File:** CORE_TECHNICAL_REPORT.md  
-**Location:** results/final_defense_package/report/  
-**Date:** 2026-12-07  
-**Status:** Defense-Ready  
-**Authors:** Gitank Rana, Yash  
-**Institution:** NSUT  
-
-**Page Count:** ~45 pages (formatted)  
-**Word Count:** ~12,000 words  
-**Figures:** 10-15 (referenced, to be included)  
-**Tables:** 20+ with actual numerical results  
-**References:** Cited throughout with actual values  
-
-**Quality Checks:**
-✅ All numerical values verified from investigation agents  
-✅ Clear distinction between physical and estimated SOH  
-✅ No claim of successful DDPG training  
-✅ No claim of battery lifetime improvement  
-✅ Limitations clearly documented  
-✅ Tasks integrated (not three separate projects)  
-✅ Research gaps mapped to solutions  
-✅ Defense-ready structure and content  
-
-**Next Deliverables:**
-1. Defense presentation (15-18 slides)
-2. Viva Q&A preparation (40-50 questions)
-3. Numerical results handbook
-4. Key figures package
+| Abbreviation | Meaning |
+|---|---|
+| BMS / EMS | battery / energy management system |
+| SOH / SOC | state of health / charge |
+| LOBO | leave-one-battery-out |
+| pp | percentage points |
+| σ_tor | torque-split coefficient |
+| DDPG-GRU-SA | deep deterministic policy gradient with gated recurrent unit and self-attention |
+| TCN | temporal convolutional network |

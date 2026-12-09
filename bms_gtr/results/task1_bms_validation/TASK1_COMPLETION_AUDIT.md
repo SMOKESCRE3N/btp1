@@ -1,3 +1,5 @@
+> **Status note (9 Dec 2026).** This is a process log written during Task 1 and is kept as a record. For the verified Task 1 results, see `TASK1_BMS_VALIDATION_REPORT.md` and `results/final_defense_package/data/VERIFIED_NUMBERS.md`. Main correction: no model is robust on B0006. LSTM MAE there is 0.116 (R² −1.36) and CNN-LSTM 0.124 (R² −1.92), and both over-estimate SOH by about 12 pp.
+
 # TASK 1: BMS VALIDATION - COMPLETION AUDIT
 
 **Project:** AI-Enabled BMS–EMS Interface for Health-Aware Energy Management  
@@ -103,12 +105,14 @@ Per-battery breakdown available for seed 42 (complete):
 
 | Battery | Ridge MAE | Ridge R² | LSTM MAE | LSTM R² | CNN-LSTM MAE | CNN-LSTM R² |
 |---------|-----------|----------|----------|---------|--------------|-------------|
-| B0005 | 0.0231 | 0.856 | 0.0243 | 0.825 | 0.0254 | 0.802 |
-| B0006 | 0.0279 | 0.846 | 0.0352 | 0.740 | 0.0453 | 0.577 |
-| B0007 | 0.0373 | 0.750 | 0.0191 | 0.885 | 0.0342 | 0.743 |
-| B0018 | 0.0199 | 0.919 | 0.0219 | 0.909 | 0.0217 | 0.914 |
+| B0005 | 0.0231 | 0.856 | 0.0335 | 0.794 | 0.0250 | 0.901 |
+| B0006 | 1.4044 | −1062.7 | 0.1184 | −1.448 | 0.1303 | −1.924 |
+| B0007 | 0.0147 | 0.953 | 0.0237 | 0.859 | 0.0159 | 0.918 |
+| B0018 | 0.0752 | −3.010 | 0.0208 | 0.795 | 0.0214 | 0.548 |
 
-**Observation:** B0018 is easiest to predict (all models achieve R² > 0.9). B0006 (most degraded) is hardest.
+*(Corrected 9 Dec 2026. The table previously here did not match the raw JSON files; these values are recomputed from `raw_results/seed_42_*.json`.)*
+
+**Observation:** Every model fails on B0006, the most-faded cell: the neural models over-estimate it by about 12 pp, and Ridge predicts values up to 14.9. Ridge also fails on B0018 (R² −3.0).
 
 **Evidence:** Individual result files contain per-battery predictions and metrics
 

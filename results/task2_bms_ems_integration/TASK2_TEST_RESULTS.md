@@ -1,4 +1,23 @@
-> **SUPERSEDED (8 Dec 2026):** the reward figures in this file (e.g. +1.87 %, 1,296,525) came from a bug: the estimated SOH leaked into the reward and constraint checks. See `results/task3_soh_error_sensitivity/TASK3_ALL_CYCLES_RESULTS.csv`, `TASK3_COMPARISON_VS_TRUE.csv` and the correction box in `results/final_defense_package/report/CORE_TECHNICAL_REPORT.md`. Corrected: reward change <= +0.01 %, energy change <= 1.1 Wh for 5-10 pp SOH error.
+> **CORRECTION (revised 9 Dec 2026). Read this before using any number below.**
+> The body of this file was written before the fix commit `ba9cd34`. Its reward and energy results came from a bug: the estimated SOH leaked into the reward and the constraint checks. They are kept only as a record.
+>
+> **Withdrawn:**
+> - "+1.87 % reward" and the reward 1,296,525;
+> - "LSTM_SOH" (the trace comes from the b3 hybrid checkpoint, not the LSTM);
+> - "implemented September 2024";
+> - "13/13 tests passed";
+> - "1800 kg / 50 kWh" (the simulated vehicle is 1 635 kg with an 18.4 kWh pack);
+> - "LSTM robust on all batteries" (B0006 MAE is 0.116).
+>
+> **Still valid:** the interface design. `SOHSource`, `BMSHealthInterface` and `SOHTraceAdapter` keep the true and estimated SOH apart. After the fix, the reward and constraints use the true SOH and the policy sees the estimate.
+>
+> **Post-fix matched pair** (UDDS, from `results/task3_soh_error_sensitivity/TASK3_ALL_CYCLES_RESULTS.csv`):
+> - TRUE_SOH: 1.4221 kWh and reward 1,272,724.
+> - BMS_EST_SOH (0.9533, −4.65 pp): −0.49 Wh (−0.035 %) and reward +0.004 %.
+>
+> The pre-fix artefacts `experiment_output.txt` and `matched_experiment_results.csv` in this folder are superseded by that pair.
+>
+> **Verified numbers:** `results/final_defense_package/data/VERIFIED_NUMBERS.md`. **Narrative:** `results/final_defense_package/report/CORE_TECHNICAL_REPORT.md` §5.
 
 # TASK 2: BMS-EMS INTEGRATION - TEST RESULTS
 

@@ -1,3 +1,7 @@
+# validate_task3.py, re-run 9 Dec 2026 (Python 3.14, numpy 2.5).
+# Command (from ems_yash/hev-rl-project): PYTHONIOENCODING=utf-8 python -c "import numpy as np; np.trapz=np.trapezoid; import runpy; runpy.run_path('validate_task3.py', run_name='__main__')"
+# The previous contents of this file were a UnicodeEncodeError crash from printing check marks to a cp1252 console, not test results.
+
 ======================================================================
 TASK 3: VALIDATION TESTS
 ======================================================================
@@ -6,26 +10,52 @@ TEST 1: Scenario Definitions
 ----------------------------------------------------------------------
 Expected: ['TRUE_SOH', 'LSTM_SOH', 'NEGATIVE_BIAS_1PP', 'NEGATIVE_BIAS_3PP', 'NEGATIVE_BIAS_5PP']
 Actual: ['TRUE_SOH', 'LSTM_SOH', 'NEGATIVE_BIAS_1PP', 'NEGATIVE_BIAS_3PP', 'NEGATIVE_BIAS_5PP']
-Traceback (most recent call last):
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\validate_task3.py", line 245, in main
-    passed = test()
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\validate_task3.py", line 33, in test_scenario_definitions
-    print("\u2713 PASS: All scenarios defined correctly")
-    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\carti\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
-    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
-           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 0: character maps to <undefined>
+✓ PASS: All scenarios defined correctly
 
-During handling of the above exception, another exception occurred:
+TEST 2: SOH Bounds Validation
+----------------------------------------------------------------------
+LSTM_SOH             → EMS SOH: 0.9500 (expected ~0.9500)
+  ✓ PASS
+NEGATIVE_BIAS_1PP    → EMS SOH: 0.9400 (expected ~0.9400)
+  ✓ PASS
+NEGATIVE_BIAS_3PP    → EMS SOH: 0.9200 (expected ~0.9200)
+  ✓ PASS
+NEGATIVE_BIAS_5PP    → EMS SOH: 0.9000 (expected ~0.9000)
+  ✓ PASS
 
-Traceback (most recent call last):
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\validate_task3.py", line 267, in <module>
-    success = main()
-  File "D:\Desktop\btp_kaam\ems_yash\hev-rl-project\validate_task3.py", line 248, in main
-    print(f"\n\u2717 TEST FAILED WITH EXCEPTION: {e}")
-    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\carti\AppData\Local\Python\pythoncore-3.14-64\Lib\encodings\cp1252.py", line 19, in encode
-    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
-           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-UnicodeEncodeError: 'charmap' codec can't encode character '\u2717' in position 2: character maps to <undefined>
+✓ PASS: All SOH values within bounds
+
+TEST 3: Physical SOH Independence
+----------------------------------------------------------------------
+TRUE_SOH             → EMS: 0.9800, True: 0.9800
+LSTM_SOH             → EMS: 0.9000, True: 0.9800
+NEGATIVE_BIAS_1PP    → EMS: 0.8900, True: 0.9800
+NEGATIVE_BIAS_3PP    → EMS: 0.8700, True: 0.9800
+NEGATIVE_BIAS_5PP    → EMS: 0.8500, True: 0.9800
+
+✓ PASS: Physical SOH identical across all scenarios (0.980000)
+
+TEST 4: Bias Application
+----------------------------------------------------------------------
+LSTM_SOH             → 0.9500 ✓ PASS
+NEGATIVE_BIAS_1PP    → 0.9400 ✓ PASS
+NEGATIVE_BIAS_3PP    → 0.9200 ✓ PASS
+NEGATIVE_BIAS_5PP    → 0.9000 ✓ PASS
+
+✓ PASS: All biases applied correctly
+
+TEST 5: Motor SOH Always Physical
+----------------------------------------------------------------------
+TRUE_SOH             → Motor1: 0.95, Motor2: 0.93 ✓
+LSTM_SOH             → Motor1: 0.95, Motor2: 0.93 ✓
+NEGATIVE_BIAS_1PP    → Motor1: 0.95, Motor2: 0.93 ✓
+NEGATIVE_BIAS_3PP    → Motor1: 0.95, Motor2: 0.93 ✓
+NEGATIVE_BIAS_5PP    → Motor1: 0.95, Motor2: 0.93 ✓
+
+✓ PASS: Motor SOH always from physical model
+
+======================================================================
+VALIDATION SUMMARY
+======================================================================
+Tests passed: 5/5
+✓ ALL TESTS PASSED

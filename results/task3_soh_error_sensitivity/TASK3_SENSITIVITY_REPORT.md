@@ -1,68 +1,31 @@
-# TASK 3: SOH ESTIMATION ERROR SENSITIVITY ANALYSIS
+# TASK 3: SOH ESTIMATION ERROR SENSITIVITY — SUMMARY
 
-**Institution:** Netaji Subhas University of Technology (NSUT)  
-**Date:** 2026-12-07  
-**Project:** AI-Enabled BMS-EMS Interface for Dual-Motor BEV  
+**Revised:** 9 Dec 2026, post-fix. Full report: `TASK3_FINAL_REPORT.md`.
 
----
+## Research Question
 
-## EXECUTIVE SUMMARY
+How do SOH estimation errors passed to the EMS change its torque split, energy use and reward?
 
-This experiment investigates how SOH estimation errors propagate through the BMS-EMS interface and affect energy management decisions in a dual-motor battery electric vehicle.
+## Setup
 
-### Research Question
+- **Scenarios (6):** TRUE_SOH, BMS_EST_SOH (0.9533, −4.65 pp), then the estimate minus 1, 3, 5 and 20 pp. Against true SOH, the last four are −5.65, −7.65, −9.65 and −24.65 pp.
+- **Cycles (3):** UDDS, HWFET, WLTC Class 3b, giving 18 episodes.
+- **Policy:** σ_tor = 0.5 + 0.1·(1 − SOH_observed).
+- **Scoring:** reward and constraints use true SOH.
+- **Vehicle:** 1 635 kg; pack 72 Ah × 255.5 V ≈ 18.4 kWh.
 
-**How do errors in AI-estimated battery SOH affect EMS torque allocation decisions and vehicle energy consumption?**
+## Results
 
-### Key Findings
+| Cycle | Baseline energy | ΔEnergy at −4.65 pp | ΔEnergy at −24.65 pp | ΔReward at −24.65 pp |
+|---|---|---|---|---|
+| UDDS | 1.4221 kWh | −0.49 Wh | −2.67 Wh (−0.19 %) | +0.021 % |
+| HWFET | 2.3188 kWh | −0.05 Wh | −0.32 Wh (−0.01 %) | +0.007 % |
+| WLTC 3b | 3.3344 kWh | −0.33 Wh | −2.33 Wh (−0.07 %) | +0.018 % |
 
-1. **Physical SOH Independence Verified:** All scenarios achieved identical final physical SOH (0.999713), confirming proper separation between EMS observation and plant dynamics.
+- Δσ = 0.1 × |error|, which is the policy gain.
+- The final true SOH agrees across scenarios to within 1.3 × 10⁻⁷.
+- All 18 episodes completed, with 0 constraint violations.
 
-2. **LSTM Estimation Error:** BMS predictions underestimate SOH by 4.65% on average.
+## Conclusion
 
-3. **Policy Response:** Health-aware EMS adjusts torque split in response to perceived battery degradation.
-
-4. **Conservative Bias Effect:** Negative SOH bias makes the controller treat the battery as more degraded, shifting load toward Motor 1.
-
----
-
-## 1. EXPERIMENTAL DESIGN
-
-### 1.1 Controlled Scenarios
-
-Five scenarios with matched initial conditions:
-
-**TRUE_SOH**  
-- Initial EMS SOH: 1.000000  
-- Initial True SOH: 1.000000  
-- SOH Error: +0.000000  
-
-**LSTM_SOH**  
-- Initial EMS SOH: 0.953307  
-- Initial True SOH: 1.000000  
-- SOH Error: -0.046693  
-
-**NEGATIVE_BIAS_1PP**  
-- Initial EMS SOH: 0.943307  
-- Initial True SOH: 1.000000  
-- SOH Error: -0.056693  
-
-**NEGATIVE_BIAS_3PP**  
-- Initial EMS SOH: 0.923307  
-- Initial True SOH: 1.000000  
-- SOH Error: -0.076693  
-
-**NEGATIVE_BIAS_5PP**  
-- Initial EMS SOH: 0.903307  
-- Initial True SOH: 1.000000  
-- SOH Error: -0.096693  
-
-### 1.2 Fixed Parameters
-
-```
-Driving Cycle:      UDDS (1369 timesteps, 1369s)
-Initial SOC:        0.60
-Initial Physical:   1.000000
-Vehicle Mass:       1800 kg
-Battery Capacity:   50 kWh
-Policy:             Health-aware deterministic
+With the corrected interface and this rule-based policy, SOH errors up to about 25 pp have a negligible effect on energy and reward over a single drive cycle. The earlier "+1.87 %" was an artefact of the bug and is withdrawn.

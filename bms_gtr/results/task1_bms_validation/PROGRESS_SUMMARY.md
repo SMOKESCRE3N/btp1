@@ -1,3 +1,5 @@
+> **Status note (9 Dec 2026).** This is a process log written during Task 1 and is kept as a record. For the verified Task 1 results, see `TASK1_BMS_VALIDATION_REPORT.md` and `results/final_defense_package/data/VERIFIED_NUMBERS.md`. Main correction: no model is robust on B0006. LSTM MAE there is 0.116 (R² −1.36) and CNN-LSTM 0.124 (R² −1.92), and both over-estimate SOH by about 12 pp.
+
 # TASK 1 PROGRESS SUMMARY
 **Date:** 2026-12-06 15:56 UTC  
 **Status:** Evaluation Running (Memory-Efficient Version)

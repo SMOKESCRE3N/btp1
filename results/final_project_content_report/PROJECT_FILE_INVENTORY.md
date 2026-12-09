@@ -2,7 +2,7 @@
 
 **Project:** AI-Enabled BMS-EMS Interface for Health-Aware Energy Management  
 **Institution:** NSUT  
-**Documentation Date:** 2026-12-08  
+**Documentation Date:** 2026-12-08 (revised 2026-12-09 after the SOH-leak fix)  
 **Purpose:** Complete file inventory for comprehensive project reconstruction
 
 ---
@@ -107,36 +107,36 @@
 - `validation_output.txt` - Validation test results
 
 ### 3.2 Key Findings from Task 2
-- Integration implemented: September 2024
-- Verification date: December 2026
-- Validation tests: 13/13 passed
-- Matched experiment: UDDS cycle, 1370 timesteps
-- TRUE_PHYSICAL: Reward = 1,272,733, Final SOH = 0.9997
-- BMS_ESTIMATED: Reward = 1,296,525, Final SOH = 0.9997 (physical)
-- Policy shift: +0.47% sigma_tor with SOH underestimate
+- Pre-fix artefacts: `matched_experiment_results.csv`, `experiment_output.txt` and `integration_summary.json` predate commit `ba9cd34`. Their reward of 1,296,525 (+1.87 %) is a leak artefact and is withdrawn.
+- Post-fix matched pair (UDDS, from the Task 3 CSV): TRUE 1.4221 kWh, reward 1,272,724; BMS_EST −0.49 Wh, +0.004 % reward.
+- Policy shift: +0.0047 in σ_tor (0.1 × 4.65 pp).
+- Test suite (9 Dec 2026): 25 pass, 4 import errors, 2 out of date.
 
 ---
 
 ## 4. TASK 3 RESULTS (results/task3_soh_error_sensitivity/)
 
 ### 4.1 Experiment Results
-- `TASK3_EXPERIMENT_RESULTS.csv` - 5 scenarios complete
+- `TASK3_ALL_CYCLES_RESULTS.csv`, `TASK3_COMPARISON_VS_TRUE.csv` - post-fix, 6 scenarios × 3 cycles (the sources of truth)
+- `TASK3_EXPERIMENT_RESULTS.csv` - post-fix UDDS subset
 - `TASK3_SUMMARY.json` - Structured results with sensitivity analysis
 - `TASK3_FINAL_REPORT.md` - 12-section comprehensive report
 - `TASK3_COMPLETION_SUMMARY.md` - Defense-ready summary
-- `experiment_complete.txt` - Full console log
+- `experiment_output.txt` - post-fix console log; `experiment_complete.txt` - pre-fix log (superseded)
+- `validation_results.txt` - `validate_task3.py` 5/5 PASS (re-run 9 Dec 2026)
 
-### 4.2 Five Scenarios Tested
-1. TRUE_SOH - Baseline with physical SOH
-2. LSTM_SOH - BMS predictions (4.67% underestimate)
-3. NEGATIVE_BIAS_1PP - BMS - 1% (5.67% total error)
-4. NEGATIVE_BIAS_3PP - BMS - 3% (7.67% total error)
-5. NEGATIVE_BIAS_5PP - BMS - 5% (9.67% total error)
+### 4.2 Six Scenarios Tested (× UDDS, HWFET, WLTC 3b)
+1. TRUE_SOH - baseline with physical SOH
+2. BMS_EST_SOH - b3-hybrid trace value 0.9533 (−4.65 pp)
+3. NEGATIVE_BIAS_1PP - estimate − 1 pp (−5.65 pp total)
+4. NEGATIVE_BIAS_3PP - estimate − 3 pp (−7.65 pp total)
+5. NEGATIVE_BIAS_5PP - estimate − 5 pp (−9.65 pp total)
+6. NEGATIVE_BIAS_20PP - estimate − 20 pp (−24.65 pp total)
 
 ### 4.3 Key Results
-- All scenarios: 1369 steps, 0 violations
-- Final physical SOH: 0.999713 (all scenarios, diff < 0.000001)
-- Reward change: +1.87% with SOH errors
+- All 18 episodes completed, 0 violations
+- Final true SOH: within a cycle, identical across scenarios to ≤ 1.3e-7
+- Reward change: at most +0.021 %; energy change at most −2.67 Wh (−0.19 %)
 - Torque split sensitivity: ~0.1 × SOH_error
 - Physical SOH independence: VERIFIED
 
@@ -147,15 +147,16 @@
 ### 5.1 Timeline
 - Day 0: Initial project conception (pre-mid-semester)
 - Mid-semester: BMS model development, EMS architecture
-- September 2024: Task 2 BMS-EMS integration implemented
-- December 2026: Task 1 validation (23/60 experiments)
+- 8 Dec 2026: SOH leak fixed (`ba9cd34`), Task 3 re-run on 3 cycles
+- 9 Dec 2026: Documentation and defense package rebuilt from verified numbers
+- December 2026: Task 1 validation (23/24 runs of the 2-seed plan)
 - December 2026: Task 2 verification
-- December 2026: Task 3 sensitivity analysis (5/5 scenarios)
+- December 2026: Task 3 sensitivity analysis (18/18 episodes after the fix)
 - December 2026: Defense preparation
 
 ### 5.2 Key Design Decisions
 1. **Leave-One-Battery-Out evaluation** - Cross-battery generalization focus
-2. **LSTM Baseline selected** - Robust performance, no catastrophic failures
+2. **No estimator safe on all cells** - CNN-LSTM is best on 3 cells, LSTM least bad on B0006; both over-estimate B0006 by about 12 pp
 3. **Health-aware deterministic policy** - Isolates SOH effect without RL training
 4. **Offline BMS trace** - 20-hour sample-and-hold to 1-second EMS
 5. **Strict SOH separation** - SOH_true (physics) vs SOH_est (decisions)
