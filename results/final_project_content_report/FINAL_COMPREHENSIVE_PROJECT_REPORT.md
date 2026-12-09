@@ -331,7 +331,7 @@ Every drive cycle is shorter than 72 000 s, so the estimate the EMS sees is cons
 3. **Reward.** The largest change is +0.021 %.
 4. **Safety.** All 18 of 18 episodes completed with no violations. The final true SOH agrees across scenarios within each cycle to ≤ 1.3 × 10⁻⁷.
 
-**Answer to RQ4 and RQ5.** Under-estimates of up to about 25 pp shift the torque split slightly toward the second motor. Energy falls slightly as a result, and reward is essentially unchanged. Under-estimation is neither clearly protective nor clearly wasteful over one cycle.
+**Answer to RQ4 and RQ5.** Under-estimates of up to about 25 pp shift the torque split slightly toward motor 1 (σ_tor is the share of wheel torque sent to motor 1, and it rises as the observed SOH falls). Energy falls slightly as a result, and reward is essentially unchanged. Under-estimation is neither clearly protective nor clearly wasteful over one cycle.
 
 Figures: `fig04`–`fig07`. Full tables: `results/task3_soh_error_sensitivity/TASK3_FINAL_REPORT.md`.
 
